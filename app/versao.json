@@ -1,7 +1,7 @@
 {
- "versao": 5,
+ "versao": 6,
  "casca": 1,
- "notas": "Registro de buscas, avaliações, análises e mensagens em issues de um repositório privado do GitHub",
+ "notas": "Gemini: tenta de novo e troca de modelo quando o Google está sobrecarregado",
  "arquivos": {
   "css/app.css": "6199a854daee1d5af38a65ad9f47e87dcb125af0371f63916459d4b58beeff09",
   "index.html": "33b2acb826a4c3c76ca00683afe571c04e1731b9c70ff88c126966635d5abf26",
@@ -11,7 +11,7 @@
   "js/drawer.js": "6efc50f99cea05727d14d2784740fd4da7e13ff019f25a35b436d92abe867426",
   "js/github.js": "eeba62a0c78c8b436a41d18834d29493a2cb1efd5cb434b14236a8bf68314038",
   "js/gmaps.js": "de9713a98a00a046554df0af9b6b50fc0e824fc05916080c15560b9c67fda2ad",
-  "js/ia.js": "bed1d5dab0f730687f9fdaf88c406bb5a41030a4f9ff516df5bd3a9a248884de",
+  "js/ia.js": "e2f149fad855fd9eb1bcbba8097dc5ccbe6f90b117598ea8704508648f25242e",
   "js/leads.js": "c50ec5425ffac2826e8587e5d58e1ac4f017b60ee8cb6ea32396e44e213fb211",
   "js/pdf.js": "e16c51a9c26202c55db7274e047210a55b9d7eb8b898248266b963b9b23c7794",
   "js/splash.js": "ceb5bc12302fe2a8b4d16e9c5b398f18c6e847ab5c166d85f924de0319b647a5",
