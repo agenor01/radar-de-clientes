@@ -2,6 +2,7 @@
 import { store, saveLead, me, setPrint, getConfig } from './store.js';
 import { avaliarSite, analiseRegras, presenca, oportunidade } from './avaliar.js';
 import { inicioMes } from './util.js';
+import { registrar } from './github.js';
 
 export const STATUS = [
   { id: 'achado', nome: 'Achado', cor: '#71717a' },
@@ -24,7 +25,9 @@ export function novoLead(r) {
   return l;
 }
 export function hist(l, tipo, txt) {
-  (l.historico ||= []).push({ em: Date.now(), quem: me(), tipo, txt });
+  const e = { em: Date.now(), quem: me(), tipo, txt };
+  (l.historico ||= []).push(e);
+  registrar(l, tipo, txt, e.em, e.quem);
   if (l.historico.length > 60) l.historico = l.historico.slice(-60);
 }
 

@@ -3,6 +3,7 @@ import { $, $$, esc, icon, toast, brl, nota, quando, dataBR, norm, emit, modal, 
 import { store, me, saveLead, getConfig, setConfig, saveSettings, SQL, testarConexao, localParaNuvem, logout } from './store.js';
 import { STATUS, statusNome, statusCor, leadsArr, getLead, novoLead, mudarStatus, atrasado, retornos, siteRuim, avaliarLead, placar, METAS_PADRAO, serie, avatar, oportunidade, presenca, MSG_PADRAO } from './leads.js';
 import { buscarOSM, buscarGoogle, PKEYS } from './busca.js';
+import { registrarBusca, testarGitHub, religarGitHub } from './github.js';
 import { Fatal } from './avaliar.js';
 import { abrirLead } from './drawer.js';
 import { carregarGoogleMaps, ESTILO_ESCURO } from './gmaps.js';
@@ -101,6 +102,7 @@ export function buscar() {
       resultados = await (src === 'google' ? buscarGoogle : buscarOSM)(term, place, st);
       resultados.forEach(r => { presenca(r); r.op = oportunidade(r); });
       resultados.sort((a, b) => b.op - a.op);
+      registrarBusca(term, place, src, resultados);
       $('#b-status').textContent = `${resultados.length} negócios encontrados. ${resultados.filter(r => presenca(r) === 'none').length} sem site.`;
       tabela();
     } catch (err) { const el = $('#b-status'); el.classList.add('err'); el.textContent = err.message; }
@@ -339,6 +341,12 @@ export function ajustes() {
   <form class="card" id="f-msg"><div class="card-h"><h2>Mensagem padrão do WhatsApp</h2></div>
     <div class="field"><textarea id="tpl" rows="6">${esc(getConfig('msgPadrao', MSG_PADRAO))}</textarea><div class="dim small" style="margin-top:4px">Variáveis: {empresa} {meu_nome} {problema} {nota} {link_previa}. Vale para a dupla.</div></div>
     <div class="row"><div class="field" style="width:220px;margin:0"><label>Lembrar de retornar após</label><select id="dias">${[2, 3, 4, 5, 7].map(d => `<option value="${d}" ${Number(getConfig('diasRetorno', 3)) === d ? 'selected' : ''}>${d} dias</option>`).join('')}</select></div><span class="spacer"></span><button class="pri" style="align-self:flex-end">${icon('check')} Salvar</button></div></form>
+  <form class="card" id="f-gh"><div class="card-h"><h2>Registro no GitHub</h2>${getConfig('ghRepo') && getConfig('ghToken') ? `<span class="chip green">${icon('check')} ligado</span>` : '<span class="chip">desligado</span>'}</div>
+    <p class="muted small" style="margin-top:0">Cada busca, avaliação, análise, PDF, mensagem e mudança de etapa vira registro em issues de um repositório <b>privado</b>: uma issue por negócio (com comentários) e uma por busca. Vale para a dupla.</p>
+    <ol class="steps small"><li>No GitHub, crie um repositório <b>Private</b> (ex.: radar-registros).</li><li>Em Settings → Developer settings → Fine-grained tokens, gere um token só para esse repositório, com <b>Issues: Read and write</b>.</li><li>Cole abaixo e clique em Salvar e testar.</li></ol>
+    <div class="field"><label>Repositório</label><input id="ghRepo" value="${esc(getConfig('ghRepo', ''))}" placeholder="usuario/radar-registros"></div>
+    <div class="field"><label>Token</label><input id="ghToken" type="password" value="${esc(getConfig('ghToken', ''))}" placeholder="github_pat_…" autocomplete="off"></div>
+    <div class="row"><div class="status-line" id="gh-st"></div><span class="spacer"></span>${getConfig('ghRepo') ? `<button type="button" class="ghost sm" id="gh-off">${icon('x')} Desligar</button>` : ''}<button class="pri">${icon('check')} Salvar e testar</button></div></form>
   </div></div></div>`;
   $('#f-perfil').onsubmit = async e => {
     e.preventDefault();
@@ -348,6 +356,12 @@ export function ajustes() {
     if (patch.geminiKey !== s.geminiKey) patch.geminiModel = '';
     await saveSettings(patch); toast('Ajustes salvos neste computador.'); emit('settings');
   };
+  $('#f-gh').onsubmit = async e => {
+    e.preventDefault(); const st = $('#gh-st'); st.classList.remove('err'); st.innerHTML = `${icon('loader', 'spin-forever')} Testando…`;
+    try { const repo = await testarGitHub($('#ghRepo').value, $('#ghToken').value.trim()); await setConfig('ghRepo', repo); await setConfig('ghToken', $('#ghToken').value.trim()); religarGitHub(); toast('Registro no GitHub ligado. As próximas operações vão aparecer nas issues.'); ajustes(); }
+    catch (err) { st.classList.add('err'); st.textContent = err.message; }
+  };
+  const off = $('#gh-off'); if (off) off.onclick = async () => { await setConfig('ghRepo', ''); await setConfig('ghToken', ''); toast('Registro no GitHub desligado.'); ajustes(); };
   $('#f-msg').onsubmit = async e => { e.preventDefault(); await setConfig('msgPadrao', $('#tpl').value); await setConfig('diasRetorno', Number($('#dias').value)); toast('Mensagem padrão salva para a dupla.'); };
   if (nuvem) {
     $('#convite').onclick = () => { navigator.clipboard.writeText('RADAR:' + btoa(JSON.stringify({ u: s.sbUrl, k: s.sbKey }))); toast('Código copiado. Mande para seu amigo colar em Ajustes.'); };

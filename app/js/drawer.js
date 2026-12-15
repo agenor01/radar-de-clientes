@@ -130,7 +130,7 @@ function tAnalise(l) {
   $('#d-ia').onclick = async e => {
     if (!temIA()) { toast('Coloque a chave do Gemini em Ajustes (grátis, sem cartão).', { err: true }); return; }
     const b = e.currentTarget; b.disabled = true; b.innerHTML = `${icon('loader', 'spin-forever')} Pensando…`;
-    try { l.analise = await analisarComIA(l); if (l.analise.mensagem) l.mensagemIA = l.analise.mensagem; await saveLead(l); toast('Análise pronta. A mensagem do WhatsApp também foi personalizada.', { icon: 'sparkles' }); }
+    try { l.analise = await analisarComIA(l); if (l.analise.mensagem) l.mensagemIA = l.analise.mensagem; hist(l, 'analise', 'Fez a análise crítica com IA'); await saveLead(l); toast('Análise pronta. A mensagem do WhatsApp também foi personalizada.', { icon: 'sparkles' }); }
     catch (err) { toast(err.message, { err: true }); }
     render();
   };
@@ -206,6 +206,7 @@ function tMensagem(l) {
     const n = waNumber($('#d-num').value); if (!n) { toast('Confira o número do WhatsApp.', { err: true }); return; }
     window.radar.open(`https://web.whatsapp.com/send?phone=${n}&text=${encodeURIComponent($('#d-msg').value)}`);
     const antes = JSON.parse(JSON.stringify(l));
+    l.ultimaMsg = $('#d-msg').value;
     if (!['mensagem', 'respondeu', 'fechado'].includes(l.status)) mudarStatus(l, 'mensagem');
     else { l.retornoEm = Date.now() + (Number(getConfig('diasRetorno', 3)) || 3) * 86400000; hist(l, 'mensagem', 'Mandou nova mensagem'); }
     l.whats = n;
