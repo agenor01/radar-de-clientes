@@ -9,6 +9,7 @@ InstallDir "$LOCALAPPDATA\Programs\${NOME}"
 InstallDirRegKey HKCU "Software\RadarDeClientes" "Pasta"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
+SetCompressorDictSize 64
 VIProductVersion "${VERSAO}.0"
 VIAddVersionKey "ProductName" "${NOME}"
 VIAddVersionKey "FileDescription" "Instalador do ${NOME}"

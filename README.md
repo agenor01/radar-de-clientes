@@ -4,7 +4,7 @@ App para Windows que encontra negócios locais, avalia os sites deles no celular
 
 ## ⬇️ Como instalar
 
-1. Clique aqui: **[Baixar o Radar de Clientes](https://github.com/agenor01/radar-de-clientes/releases/latest)** e baixe o **Radar-de-Clientes-Instalador.exe**.
+1. Clique aqui: **[⬇️ Baixar o instalador](https://github.com/agenor01/radar-de-clientes/raw/main/instalador/Radar-de-Clientes-Instalador.exe)** (cerca de 98 MB).
 2. Abra o instalador e clique em **Avançar → Instalar → Concluir**. Não precisa ser administrador.
 3. Se aparecer "O Windows protegeu o computador": **Mais informações → Executar assim mesmo** (o app não tem assinatura paga, por isso o aviso).
 4. Pronto: o atalho **Radar de Clientes** aparece na Área de Trabalho e no menu Iniciar.
@@ -17,4 +17,4 @@ Quem já usa o app vai em **Ajustes → Nuvem → Copiar código de convite** e 
 
 ## Para quem mexe no código
 
-A pasta `app/` é a interface. O app instalado lê `app/versao.json` deste repositório e baixa as telas novas (confere o hash de cada arquivo). Para publicar: altere `app/`, rode `node scripts/manifest.js <número maior> "o que mudou"` e envie para `main`. Para gerar o instalador: `npm i`, `npm run vendor`, `npx electron-builder --win dir --x64`, renomeie `dist/win-unpacked` para `dist/Radar de Clientes` e rode `makensis -DVERSAO=1.1.0 -DORIGEM="../dist/Radar de Clientes" build/instalador.nsi`.
+A pasta `app/` é a interface. O app instalado lê `app/versao.json` deste repositório e baixa as telas novas (confere o hash de cada arquivo). Para publicar: altere `app/`, rode `node scripts/manifest.js <número maior> "o que mudou"` e envie para `main`. Para gerar o instalador: `npm i`, `npm run vendor`, `npx electron-builder --win dir --x64`, apague `dxcompiler.dll` de `dist/win-unpacked` (para o instalador ficar abaixo de 100 MB) e rode `makensis -DVERSAO=1.1.0 -DORIGEM="../dist/win-unpacked" build/instalador.nsi`. Copie o resultado para `instalador/Radar-de-Clientes-Instalador.exe`.
