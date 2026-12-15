@@ -129,15 +129,15 @@ function pastaUI() {
 }
 let atualizando = false;
 async function verificarAtualizacao() {
-  if (atualizando || (TESTE && !process.env.RADAR_UPD)) return;
+  if (atualizando || (TESTE && !process.env.RADAR_UPD)) return 'ocupado';
   atualizando = true;
   try {
     const r = await net.fetch(FONTE + 'app/versao.json?t=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) return;
+    if (!r.ok) return 'erro';
     const m = await r.json();
-    const atual = lerVersao(pastaUI());
-    if (!m.versao || m.versao <= atual) return;
-    if ((m.casca || 1) > CASCA) { win && win.webContents.send('atualizacao', { tipo: 'casca', notas: m.notas || '' }); return; }
+    const atual = Math.max(lerVersao(pastaUI()), lerVersao(file('ui')));
+    if (!m.versao || m.versao <= atual) return lerVersao(file('ui')) > lerVersao(pastaUI()) ? 'pronta' : 'em-dia';
+    if ((m.casca || 1) > CASCA) { win && win.webContents.send('atualizacao', { tipo: 'casca', notas: m.notas || '' }); return 'casca'; }
     const tmp = file('ui-baixando');
     fs.rmSync(tmp, { recursive: true, force: true });
     for (const [rel, hash] of Object.entries(m.arquivos || {})) {
@@ -155,7 +155,8 @@ async function verificarAtualizacao() {
     fs.rmSync(ui, { recursive: true, force: true });
     fs.renameSync(tmp, ui);
     win && win.webContents.send('atualizacao', { tipo: 'pronta', versao: m.versao, notas: m.notas || '' });
-  } catch (e) { console.warn('atualização:', e.message); }
+    return 'baixada';
+  } catch (e) { console.warn('atualização:', e.message); return 'erro'; }
   finally { atualizando = false; }
 }
 ipcMain.handle('reiniciar', () => { app.relaunch(); app.exit(0); });

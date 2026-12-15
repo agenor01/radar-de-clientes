@@ -11,5 +11,6 @@ contextBridge.exposeInMainWorld('radar', {
   version: () => call('version'),
   onGoto: cb => ipcRenderer.on('goto', (e, v) => cb(v)),
   onAtualizacao: cb => ipcRenderer.on('atualizacao', (e, v) => cb(v)),
-  reiniciar: () => call('reiniciar')
+  reiniciar: () => call('reiniciar'),
+  verificarAtualizacao: () => call('verificar-atualizacao')
 });
