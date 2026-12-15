@@ -6,7 +6,11 @@ export function carregarGoogleMaps(key) {
   carregando = new Promise((ok, falha) => {
     const cb = '__radarMaps' + Date.now();
     window[cb] = () => { ok(window.google.maps); delete window[cb]; };
-    window.gm_authFailure = () => { window.__radarMapsAuthErro = true; document.dispatchEvent(new CustomEvent('radar-maps-erro')); };
+    const avisar = (nome) => { if (window.__radarMapsAuthErro) return; window.__radarMapsAuthErro = nome || 'AuthFailure'; document.dispatchEvent(new CustomEvent('radar-maps-erro', { detail: window.__radarMapsAuthErro })); };
+    window.gm_authFailure = () => avisar(window.__radarMapsUltimo);
+    // O Google só escreve o motivo no console (ex.: BillingNotEnabledMapError). Captura para explicar e cair no mapa aberto.
+    const orig = console.error.bind(console);
+    console.error = (...a) => { const m = String(a[0] || '').match(/([A-Za-z]+MapError)/); if (m) { window.__radarMapsUltimo = m[1]; if (/Billing|ApiNotActivated|Referer|InvalidKey|ApiTargetBlocked|ExpiredKey|MissingKey/.test(m[1])) avisar(m[1]); } orig(...a); };
     const s = document.createElement('script');
     s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&callback=${cb}&language=pt-BR&region=BR&loading=async&v=weekly`;
     s.async = true;

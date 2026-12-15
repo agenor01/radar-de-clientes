@@ -257,12 +257,24 @@ export async function mapaView() {
       if (com.length > 1) m.fitBounds(bounds, 40); else if (com.length) m.setCenter(bounds.getCenter());
       mapa = { remove() {} };
       $('#map-nota').textContent += ' Mapa: Google Maps.';
-      document.addEventListener('radar-maps-erro', () => { osm(com, popup, 'O Google recusou a chave do mapa: ative a "Maps JavaScript API" no projeto da Places.'); const n = $('#map-nota'); if (n) n.style.color = 'var(--orange)'; }, { once: true });
+      document.addEventListener('radar-maps-erro', () => { const n0 = $('#map-nota'); if (!n0) return; osm(com, popup, motivoMaps(window.__radarMapsAuthErro)); const n = $('#map-nota'); if (n) n.style.color = 'var(--orange)'; }, { once: true });
       if (window.__radarMapsAuthErro) document.dispatchEvent(new CustomEvent('radar-maps-erro'));
       return;
     } catch (e) { toast(e.message + ' Mostrando o mapa aberto.', { err: true }); }
   }
   osm(com, popup);
+}
+
+function motivoMaps(e) {
+  const M = {
+    BillingNotEnabledMapError: 'O Google Maps ainda não está com o faturamento ativo no projeto desta chave. Confira em Google Cloud › Faturamento se o projeto está vinculado e se o pré-pagamento foi concluído.',
+    ApiNotActivatedMapError: 'A "Maps JavaScript API" não está ativada no projeto desta chave.',
+    RefererNotAllowedMapError: 'A chave tem restrição por site (referenciador). Troque para "Nenhuma" em Restrições do aplicativo.',
+    ApiTargetBlockedMapError: 'A chave não libera a "Maps JavaScript API". Adicione ela em Restrições de API.',
+    InvalidKeyMapError: 'A chave do mapa está errada. Copie de novo do Google Cloud.',
+    ExpiredKeyMapError: 'A chave do mapa expirou ou foi apagada.'
+  };
+  return (M[e] || 'O Google recusou a chave do mapa.') + (e && e !== 'AuthFailure' ? ` (${e})` : '');
 }
 
 function osm(com, popup, aviso) {
