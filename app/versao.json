@@ -1,7 +1,7 @@
 {
- "versao": 2,
+ "versao": 3,
  "casca": 1,
- "notas": "Mapa do Google e atualização automática",
+ "notas": "SQL do Supabase com permissões para as tabelas",
  "arquivos": {
   "css/app.css": "6199a854daee1d5af38a65ad9f47e87dcb125af0371f63916459d4b58beeff09",
   "index.html": "094bc7cc14952977552b13b281c630d0f65080d2d2a2707dbbc070ecf9fba322",
@@ -14,7 +14,7 @@
   "js/leads.js": "346df007827b6bb107341ac2dfa926e6afbadcece9b1464041639bb9dc03d4a7",
   "js/pdf.js": "e16c51a9c26202c55db7274e047210a55b9d7eb8b898248266b963b9b23c7794",
   "js/splash.js": "ceb5bc12302fe2a8b4d16e9c5b398f18c6e847ab5c166d85f924de0319b647a5",
-  "js/store.js": "e7d7e70903aded97845408aecd8d0f63de22a6f87cbf45f233c89d4d2f133bc9",
+  "js/store.js": "5fa4e26b7c449faec3f0d1c97eab77abaf0427a46eaafd2a02bc17094278b726",
   "js/util.js": "01fb59bd69a81a895c11ff713536a3f16cb62002ca693753d86b8513a80d9b56",
   "js/views.js": "08d6073713c2e817f0f06215ddae3dcd9e4cd8003e030d9b952410eb08427543",
   "vendor/fonts/inter-latin-ext-wght-normal.woff2": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110",

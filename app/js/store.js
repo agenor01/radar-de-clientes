@@ -27,6 +27,8 @@ drop policy if exists "equipe" on public.config;
 create policy "equipe" on public.leads for all to authenticated using (true) with check (true);
 create policy "equipe" on public.prints for all to authenticated using (true) with check (true);
 create policy "equipe" on public.config for all to authenticated using (true) with check (true);
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.leads, public.prints, public.config to authenticated;
 do $$ begin alter publication supabase_realtime add table public.leads; exception when duplicate_object then null; end $$;
 do $$ begin alter publication supabase_realtime add table public.config; exception when duplicate_object then null; end $$;`;
 
