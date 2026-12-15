@@ -1,7 +1,7 @@
 {
- "versao": 7,
+ "versao": 8,
  "casca": 1,
- "notas": "Botão Procurar atualizações em Ajustes",
+ "notas": "Atualizações agora saem como Release no GitHub, com o instalador anexado",
  "arquivos": {
   "css/app.css": "6199a854daee1d5af38a65ad9f47e87dcb125af0371f63916459d4b58beeff09",
   "index.html": "d49611207016778c3a6dc24fcbc78f687492e512554d40db0334391c9c228396",
@@ -18,7 +18,7 @@
   "js/splash.js": "ceb5bc12302fe2a8b4d16e9c5b398f18c6e847ab5c166d85f924de0319b647a5",
   "js/store.js": "5fa4e26b7c449faec3f0d1c97eab77abaf0427a46eaafd2a02bc17094278b726",
   "js/util.js": "01fb59bd69a81a895c11ff713536a3f16cb62002ca693753d86b8513a80d9b56",
-  "js/versao.js": "f9900642f42ed643fa9f745533efe7365181957d8c4cf4954c5586a82dd72c54",
+  "js/versao.js": "42de44f388a3c1a8f504d76a80a080b9f61c5eb8f425091c465cbff1e5631dc2",
   "js/views.js": "b46355d55b08f690a72143a334b8ba6bcfaf1144ce4b552239c659d48d2455de",
   "vendor/fonts/inter-latin-ext-wght-normal.woff2": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110",
   "vendor/fonts/inter-latin-wght-normal.woff2": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",

@@ -1,0 +1,64 @@
+# Publica um Release a cada versão nova (quando app/versao.json muda), com o instalador do Windows anexado.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [app/versao.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ler versão
+        id: v
+        run: |
+          N=$(node -p "require('./app/versao.json').versao")
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+          node -p "require('./app/versao.json').notas || 'Atualização ' + $N" > notas.txt
+          if gh release view "v$N" >/dev/null 2>&1; then echo "existe=1" >> "$GITHUB_OUTPUT"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - uses: actions/setup-node@v4
+        if: steps.v.outputs.existe != '1'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Montar o app
+        if: steps.v.outputs.existe != '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+          npm ci
+          npm run vendor
+          npx electron-builder --win dir --x64 --publish never
+          makensis -DVERSAO=1.${{ steps.v.outputs.n }}.0 -DORIGEM="../dist/win-unpacked" build/instalador.nsi
+          cp "dist/Radar-de-Clientes-Instalador-1.${{ steps.v.outputs.n }}.0.exe" Radar-de-Clientes-Instalador.exe
+
+      - name: Publicar Release
+        if: steps.v.outputs.existe != '1'
+        run: |
+          N=${{ steps.v.outputs.n }}
+          {
+            echo "## O que mudou"
+            echo
+            cat notas.txt
+            echo
+            echo "## Como instalar"
+            echo
+            echo "Baixe **Radar-de-Clientes-Instalador.exe** aqui embaixo e abra. Quem já tem o app instalado não precisa baixar de novo: ele se atualiza sozinho (ou em Ajustes → Procurar atualizações)."
+          } > corpo.md
+          gh release create "v$N" Radar-de-Clientes-Instalador.exe --title "Versão $N" --notes-file corpo.md --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
