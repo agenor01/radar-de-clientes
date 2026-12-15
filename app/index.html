@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://*.googleapis.com https://*.gstatic.com https://*.google.com; font-src 'self' https://fonts.gstatic.com; worker-src blob:; connect-src 'self' https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://overpass.private.coffee https://overpass-api.de https://maps.vk.com;">
+<title>Radar de Clientes</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/supabase.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+</head>
+<body>
+<div class="dragbar"></div>
+
+<!-- Abertura -->
+<section id="splash" aria-label="Abertura">
+  <canvas id="splash-canvas"></canvas>
+  <button id="splash-play" aria-label="Entrar no app"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+  <div id="splash-text" class="mono">
+    <div class="l1">RADAR DE CLIENTES <span>v1.0</span></div>
+    <div class="l2">avaliação de sites · funil · diagnóstico</div>
+  </div>
+  <div id="splash-log" class="mono"></div>
+  <div id="splash-hint" class="mono">clique no botão ou aperte Enter</div>
+</section>
+
+<!-- Login (modo nuvem) -->
+<section id="login" hidden></section>
+
+<!-- App -->
+<div id="app" hidden>
+  <aside class="side">
+    <button class="brand" id="brand">
+      <span class="brand-logo"></span><b>Radar</b><span class="brand-sub" id="brand-sub"></span>
+    </button>
+    <button class="nav-item" id="open-search"><span class="ico-search"></span><span>Procurar</span><kbd>/</kbd></button>
+    <nav id="nav"></nav>
+    <div class="side-sep"></div>
+    <div class="side-label">Listas rápidas</div>
+    <div id="quick"></div>
+    <div class="side-card" id="sync-card"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<aside id="drawer" class="drawer" aria-hidden="true"></aside>
+<div id="drawer-scrim"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

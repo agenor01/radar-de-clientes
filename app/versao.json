@@ -1,0 +1,31 @@
+{
+ "versao": 2,
+ "casca": 1,
+ "notas": "Mapa do Google e atualização automática",
+ "arquivos": {
+  "css/app.css": "6199a854daee1d5af38a65ad9f47e87dcb125af0371f63916459d4b58beeff09",
+  "index.html": "094bc7cc14952977552b13b281c630d0f65080d2d2a2707dbbc070ecf9fba322",
+  "js/app.js": "1d57504509ca11d3f07230cbb57e3f46935f835fe55204d8724571d9c2701abc",
+  "js/avaliar.js": "d04ebdfd96b5a16f1e67715ac23606a6b018e5cd2613824a5d086492f7263bc3",
+  "js/busca.js": "9dee765a4b24c28597a79e25d24d2489beb625b6117acb7e812681b4bc52018c",
+  "js/drawer.js": "392b547915ea9f7e33b8f43ffbcd583f9f057c3cdcc092cba343a5e159afa36e",
+  "js/gmaps.js": "3a3704cc869f1625fea0d4fc3eff3a32df0a89f42440932e1bc17e30dd9feab6",
+  "js/ia.js": "bed1d5dab0f730687f9fdaf88c406bb5a41030a4f9ff516df5bd3a9a248884de",
+  "js/leads.js": "346df007827b6bb107341ac2dfa926e6afbadcece9b1464041639bb9dc03d4a7",
+  "js/pdf.js": "e16c51a9c26202c55db7274e047210a55b9d7eb8b898248266b963b9b23c7794",
+  "js/splash.js": "ceb5bc12302fe2a8b4d16e9c5b398f18c6e847ab5c166d85f924de0319b647a5",
+  "js/store.js": "e7d7e70903aded97845408aecd8d0f63de22a6f87cbf45f233c89d4d2f133bc9",
+  "js/util.js": "01fb59bd69a81a895c11ff713536a3f16cb62002ca693753d86b8513a80d9b56",
+  "js/views.js": "08d6073713c2e817f0f06215ddae3dcd9e4cd8003e030d9b952410eb08427543",
+  "vendor/fonts/inter-latin-ext-wght-normal.woff2": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110",
+  "vendor/fonts/inter-latin-wght-normal.woff2": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+  "vendor/fonts/jetbrains-mono-latin-400-normal.woff2": "14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb",
+  "vendor/fonts/jetbrains-mono-latin-500-normal.woff2": "cb182feeed4d798ff6961d3c79f7026279448fca0676438aaecb21f3fc39553a",
+  "vendor/icons.js": "793a656ed8b5773a178d5fbedeb828087f4bafd295a60b27b3b6e1c57b0e74ee",
+  "vendor/leaflet/leaflet.css": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6",
+  "vendor/leaflet/leaflet.js": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a",
+  "vendor/supabase.js": "41d8bb734a812c41b876a55beb410fe817b5f3910effa2c0cae5199efdd1e474",
+  "vendor/three/three.core.js": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+  "vendor/three/three.module.js": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"
+ }
+}
