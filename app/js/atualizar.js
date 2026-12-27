@@ -8,7 +8,7 @@ const PROGRAMA = 2;                 // programa (main.js) que as telas novas apr
 const PROCURAR = 1800000;           // a cada 30 min com o app aberto
 const LEMBRAR = 4 * 3600000;        // quem clicou em "Depois" é lembrado depois de 4 h
 export { VERSAO };
-export const programaAntigo = () => (window.radar.casca || 1) < PROGRAMA;
+export const programaAntigo = () => (window.radar.casca || (window.radar.cofre ? 2 : 1)) < PROGRAMA; // o instalador da versão 9 saiu sem o número, mas já é o novo
 
 async function lerRemoto() {
   const r = await fetch(FONTE + '?t=' + Date.now(), { cache: 'no-store' });

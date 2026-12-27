@@ -183,7 +183,7 @@ try {
   await rui2.js(`(()=>{const s=document.querySelector('[data-mudar]');s.value='remover';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
   await bia.ve('Você ainda não tem acesso'); assert.ok(!(await bia.texto()).includes('Versão do Rui')); ok('tirar acesso fecha o cofre da Bia na hora');
   assert.equal(ler('06 Regras/Geral.md'), 'regra secreta'); assert.equal(ler('01 Projetos/conta/conta.md'), 'pessoal');
-  await rui2.js(`document.querySelector('[data-r=funil]').click()`); await rui2.ve('Funil'); await rui2.js(`document.querySelector('[data-r=ajustes]').click()`); await rui2.ve('Ajustes'); await rui2.js(`document.querySelector('[data-r=painel]').click()`); await rui2.ve('Metas do mês'); ok('as outras abas continuam abrindo');
+  await rui2.js(`document.querySelector('[data-r=funil]').click()`); await rui2.ve('Funil'); await rui2.js(`document.querySelector('[data-r=ajustes]').click()`); await rui2.ve('Ajustes'); assert.equal(await rui2.js(`!!document.querySelector('#upd-prog')`), false, 'programa novo não pode pedir para instalar de novo'); assert.equal(await rui2.js('window.radar.casca'), 2); await rui2.js(`document.querySelector('[data-r=painel]').click()`); await rui2.ve('Metas do mês'); ok('as outras abas continuam abrindo');
   const er = [...rui.erros, ...bia.erros, ...rui2.erros].filter(e => !/ERR_EMPTY_RESPONSE|Failed to fetch/.test(e)); assert.deepEqual(er, []); ok('nenhum erro no console');
   console.log('TUDO CERTO');
 } catch (e) { falhou = true;

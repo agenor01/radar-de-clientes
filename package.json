@@ -1,6 +1,6 @@
 {
   "name": "radar-de-clientes",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Avaliação de sites, funil e diagnóstico para vender sites",
   "main": "main.js",
   "scripts": {
