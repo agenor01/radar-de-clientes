@@ -3,8 +3,10 @@ const { app, BrowserWindow, ipcMain, shell, dialog, Notification, session, net }
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
+const { criarDisco, limparCopias } = require('./cofre-disco');
 
 const TESTE = !app.isPackaged; // ganchos de teste só funcionam fora do instalador
+if (TESTE && process.env.RADAR_DATA) app.setPath('userData', process.env.RADAR_DATA); // antes de tudo, para o teste nunca tocar nos dados reais
 const DATA = () => app.getPath('userData');
 const file = n => path.join(DATA(), n);
 const readJSON = (n, d) => { try { return JSON.parse(fs.readFileSync(file(n), 'utf8')); } catch { return d; } };
@@ -42,7 +44,6 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  if (TESTE && process.env.RADAR_DATA) app.setPath('userData', process.env.RADAR_DATA);
   app.setAppUserModelId('com.radar.clientes');
   createWindow();
 });
@@ -59,6 +60,31 @@ const printDir = () => { const d = file('prints'); fs.mkdirSync(d, { recursive: 
 const safe = s => String(s).replace(/[^a-z0-9_.-]/gi, '_');
 ipcMain.handle('print:get', (e, id) => { try { return fs.readFileSync(path.join(printDir(), safe(id) + '.txt'), 'utf8'); } catch { return ''; } });
 ipcMain.handle('print:set', (e, id, data) => { fs.writeFileSync(path.join(printDir(), safe(id) + '.txt'), data || ''); return true; });
+
+// ---------- Cofre do Obsidian (só no PC do dono) ----------
+const copias = () => file('cofre-copias');
+const disco = () => {
+  const s = readJSON('ajustes.json', {});
+  if (!s.cofrePasta || !fs.existsSync(path.join(s.cofrePasta, '.obsidian'))) throw new Error('Não achei o cofre em ' + (s.cofrePasta || 'nenhuma pasta') + '.');
+  return criarDisco({ raiz: s.cofrePasta, pastas: s.cofrePastas, copias: copias() });
+};
+let pararVigia = null;
+ipcMain.handle('cofre:escolher', async () => {
+  const { canceled, filePaths } = TESTE && process.env.RADAR_COFRE ? { filePaths: [process.env.RADAR_COFRE] } : await dialog.showOpenDialog(win, { title: 'Escolha a pasta do cofre do Obsidian', properties: ['openDirectory'] });
+  if (canceled || !filePaths[0]) return null;
+  if (!fs.existsSync(path.join(filePaths[0], '.obsidian'))) return { erro: 'Essa pasta não é um cofre do Obsidian. Escolha a pasta que você abre no Obsidian.' };
+  return { raiz: filePaths[0] };
+});
+ipcMain.handle('cofre:candidatas', () => disco().candidatas());
+ipcMain.handle('cofre:ler', () => disco().ler());
+ipcMain.handle('cofre:gravar', (e, p, t, antes) => disco().gravar(p, t, antes));
+ipcMain.handle('cofre:lixeira', (e, p, antes) => disco().lixeira(p, antes));
+ipcMain.handle('cofre:vigiar', (e, ligar) => {
+  if (pararVigia) { pararVigia(); pararVigia = null; }
+  if (ligar) { limparCopias(copias()); pararVigia = disco().vigiar(() => { if (win && !win.isDestroyed()) win.webContents.send('cofre:mudou'); }); }
+});
+ipcMain.handle('cofre:estado:ler', () => readJSON('cofre-estado.json', null));
+ipcMain.handle('cofre:estado:gravar', (e, v) => { writeJSON('cofre-estado.json', v); });
 
 // ---------- Abrir links (WhatsApp Web, sites, Google) ----------
 ipcMain.handle('open', (e, url) => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); });
@@ -121,7 +147,7 @@ ipcMain.handle('version', () => app.getVersion());
 // O app baixa as telas novas (pasta app/) de um repositório público do GitHub, confere o hash
 // de cada arquivo e usa a versão nova na próxima vez que abrir. Nada é executado fora do app.
 const FONTE = 'https://raw.githubusercontent.com/agenor01/radar-de-clientes/main/';
-const CASCA = 1; // versão do main.js/preload.js; se o manifesto pedir mais, é preciso baixar o app de novo
+const CASCA = 2; // versão do main.js/preload.js (igual à do preload); se o manifesto pedir mais, é preciso baixar o app de novo
 const lerVersao = dir => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'versao.json'), 'utf8')).versao || 0; } catch { return 0; } };
 function pastaUI() {
   const emb = path.join(__dirname, 'app'), baixada = file('ui');

@@ -4,7 +4,7 @@ import { store, me, saveLead, getConfig, setConfig, saveSettings, SQL, testarCon
 import { STATUS, statusNome, statusCor, leadsArr, getLead, novoLead, mudarStatus, atrasado, retornos, siteRuim, avaliarLead, placar, METAS_PADRAO, serie, avatar, oportunidade, presenca, MSG_PADRAO } from './leads.js';
 import { buscarOSM, buscarGoogle, PKEYS } from './busca.js';
 import { registrarBusca, testarGitHub, religarGitHub } from './github.js';
-import { procurarAtualizacao, VERSAO } from './atualizar.js';
+import { procurarAtualizacao, VERSAO, programaAntigo, popupPrograma } from './atualizar.js';
 import { Fatal } from './avaliar.js';
 import { abrirLead } from './drawer.js';
 import { carregarGoogleMaps, ESTILO_ESCURO } from './gmaps.js';
@@ -343,7 +343,8 @@ export function ajustes() {
     <div class="field"><textarea id="tpl" rows="6">${esc(getConfig('msgPadrao', MSG_PADRAO))}</textarea><div class="dim small" style="margin-top:4px">Variáveis: {empresa} {meu_nome} {problema} {nota} {link_previa}. Vale para a dupla.</div></div>
     <div class="row"><div class="field" style="width:220px;margin:0"><label>Lembrar de retornar após</label><select id="dias">${[2, 3, 4, 5, 7].map(d => `<option value="${d}" ${Number(getConfig('diasRetorno', 3)) === d ? 'selected' : ''}>${d} dias</option>`).join('')}</select></div><span class="spacer"></span><button class="pri" style="align-self:flex-end">${icon('check')} Salvar</button></div></form>
   <div class="card"><div class="card-h"><h2>Atualizações</h2><span class="chip">versão ${VERSAO}</span></div>
-    <p class="muted small" style="margin-top:0">O app procura sozinho ao abrir. Use o botão para conferir agora.</p>
+    <p class="muted small" style="margin-top:0">O app procura sozinho ao abrir e a cada 30 minutos. Use o botão para conferir agora.</p>
+    ${programaAntigo() ? '<p class="small">Tem um programa novo para instalar. Ele liga a pasta do Obsidian na aba Cofre. <button class="btn sm" id="upd-prog" style="margin-left:6px">Baixar instalador</button></p>' : ''}
     <div class="row"><span class="spacer"></span><button class="btn sm" id="upd">${icon('refresh-cw')} Procurar atualizações</button></div></div>
   <form class="card" id="f-gh"><div class="card-h"><h2>Registro no GitHub</h2>${getConfig('ghRepo') && getConfig('ghToken') ? `<span class="chip green">${icon('check')} ligado</span>` : '<span class="chip">desligado</span>'}</div>
     <p class="muted small" style="margin-top:0">Cada busca, avaliação, análise, PDF, mensagem e mudança de etapa vira registro em issues de um repositório <b>privado</b>: uma issue por negócio (com comentários) e uma por busca. Vale para a dupla.</p>
@@ -360,6 +361,7 @@ export function ajustes() {
     if (patch.geminiKey !== s.geminiKey) patch.geminiModel = '';
     await saveSettings(patch); toast('Ajustes salvos neste computador.'); emit('settings');
   };
+  if ($('#upd-prog')) $('#upd-prog').onclick = () => popupPrograma();
   $('#upd').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.innerHTML = `${icon('loader', 'spin-forever')} Procurando…`; await procurarAtualizacao(); b.disabled = false; b.innerHTML = `${icon('refresh-cw')} Procurar atualizações`; };
   $('#f-gh').onsubmit = async e => {
     e.preventDefault(); const st = $('#gh-st'); st.classList.remove('err'); st.innerHTML = `${icon('loader', 'spin-forever')} Testando…`;

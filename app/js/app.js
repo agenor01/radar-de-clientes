@@ -5,12 +5,16 @@ import { painel, buscar, funil, mapaView, metasView, ajustes, paleta, setFiltroF
 import { abrirLead, fecharLead, atualizarGaveta, leadAberto } from './drawer.js';
 import { leadsArr, retornos, siteRuim, presenca, atrasado } from './leads.js';
 import { iniciarAbertura } from './splash.js';
+import { cofreView } from './cofre.js';
+import { cofre, iniciarCofre } from './cofre-dados.js';
+import { vigiarAtualizacoes } from './atualizar.js';
 
 const NAV = [
   ['painel', 'Painel', 'layout-dashboard', painel],
   ['buscar', 'Buscar negócios', 'search', buscar],
   ['funil', 'Funil', 'columns-3', funil],
   ['mapa', 'Mapa', 'map', mapaView],
+  ['cofre', 'Cofre', 'folder', cofreView],
   ['metas', 'Metas', 'target', metasView],
   ['ajustes', 'Ajustes', 'settings', ajustes]
 ];
@@ -24,7 +28,7 @@ export function ir(r) {
 }
 
 function montarMenu() {
-  $('#nav').innerHTML = NAV.map(([r, n, ic]) => `<button class="nav-item draw-in" data-r="${r}">${icon(ic)}<span>${n}</span>${r === 'funil' ? '<span class="count" id="n-funil"></span>' : ''}</button>`).join('');
+  $('#nav').innerHTML = NAV.map(([r, n, ic]) => `<button class="nav-item draw-in" data-r="${r}">${icon(ic)}<span>${n}</span>${r === 'funil' || r === 'cofre' ? `<span class="count" id="n-${r}"></span>` : ''}</button>`).join('');
   $('#open-search').innerHTML = `${icon('search')}<span>Procurar</span><kbd>/</kbd>`;
   $('#open-search').classList.add('draw-in');
   $('#nav').onclick = e => { const b = e.target.closest('[data-r]'); if (b) ir(b.dataset.r); };
@@ -42,10 +46,6 @@ function montarMenu() {
     if (e.key === 'Escape' && leadAberto() && !document.querySelector('dialog[open]')) fecharLead();
   });
   window.radar.onGoto(r => ir(r));
-  window.radar.onAtualizacao(u => {
-    if (u.tipo === 'pronta') toast(`Atualização ${u.versao} baixada${u.notas ? ': ' + u.notas : ''}.`, { icon: 'download', ms: 600000, acao: ['Reiniciar agora', () => window.radar.reiniciar()] });
-    else toast('Saiu uma versão nova que precisa ser baixada de novo. Peça o link no chat.', { icon: 'download', ms: 20000 });
-  });
 }
 
 function atualizarLateral() {
@@ -73,7 +73,7 @@ function aoMudarDados(d) {
     atualizarGaveta();
     const a = document.activeElement;
     const digitando = a && $('#main').contains(a) && a.matches('input,textarea,select');
-    if (!digitando && !document.querySelector('dialog[open]') && rota !== 'buscar' && rota !== 'ajustes' && rota !== 'mapa') ir(rota);
+    if (!digitando && !document.querySelector('dialog[open]') && rota !== 'buscar' && rota !== 'ajustes' && rota !== 'mapa' && rota !== 'cofre') ir(rota);
   }, 120);
   if (d && d.remote && d.by && d.by !== me()) avisoAmigo(d.by);
 }
@@ -142,6 +142,9 @@ async function boot() {
   on('data', aoMudarDados);
   on('presence', atualizarLateral);
   on('settings', atualizarLateral);
+  on('cofre', () => { const n = $('#n-cofre'), q = cofre.pessoas.filter(p => p.papel === 'pendente').length; n.textContent = q || ''; n.title = q ? 'Pedidos de acesso' : ''; });
+  iniciarCofre();
+  vigiarAtualizacoes();
   on('sync', s => { if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') toast('Conexão em tempo real caiu. Tentando de novo…', { err: true }); });
   const lp = hashParts().find(p => p.startsWith('lead=')); if (lp) { const [id, tab] = lp.slice(5).split(':'); abrirLead(id, tab); }
   setTimeout(checarRetornos, 3000);

@@ -8,7 +8,13 @@ contextBridge.exposeInMainWorld('radar', {
   notify: (t, b) => call('notify', t, b),
   capture: url => call('capture', url),
   pdf: (html, nome) => call('pdf', html, nome),
-  version: () => call('version'),
+  cofre: {
+    escolher: () => call('cofre:escolher'), candidatas: () => call('cofre:candidatas'), ler: () => call('cofre:ler'),
+    gravar: (p, t, antes) => call('cofre:gravar', p, t, antes), lixeira: (p, antes) => call('cofre:lixeira', p, antes),
+    vigiar: ligar => call('cofre:vigiar', ligar), aoMudar: cb => ipcRenderer.on('cofre:mudou', () => cb()),
+    estado: { ler: () => call('cofre:estado:ler'), gravar: v => call('cofre:estado:gravar', v) }
+  },
+
   onGoto: cb => ipcRenderer.on('goto', (e, v) => cb(v)),
   onAtualizacao: cb => ipcRenderer.on('atualizacao', (e, v) => cb(v)),
   reiniciar: () => call('reiniciar'),
