@@ -1,6 +1,6 @@
 {
   "name": "radar-de-clientes",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "Avaliação de sites, funil e diagnóstico para vender sites",
   "main": "main.js",
   "scripts": {
@@ -9,22 +9,21 @@
     "dist": "node scripts/vendor.js && electron-builder --win nsis --x64"
   },
   "keywords": [],
-  "author": "Radar",
+  "author": "Orluva",
   "license": "ISC",
   "devDependencies": {
-    "electron": "^45.7.0",
-    "electron-builder": "^26.18.0",
-    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/host-grotesk": "^6.0.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "leaflet": "^1.9.4",
-    "lucide": "^1.91.0",
-    "three": "^0.187.0"
+    "lucide": "^1.91.0"
   },
-  "productName": "Radar de Clientes",
+  "productName": "Orluva",
   "build": {
     "appId": "com.radar.clientes",
-    "productName": "Radar de Clientes",
+    "productName": "Orluva",
     "files": [
       "main.js",
       "preload.js",
@@ -42,8 +41,8 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Radar de Clientes",
-      "artifactName": "Radar-de-Clientes-Setup-${version}.exe"
+      "shortcutName": "Orluva",
+      "artifactName": "Orluva-Setup-${version}.exe"
     }
   }
 }

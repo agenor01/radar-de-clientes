@@ -4,7 +4,7 @@ export const PASTAS_INICIAIS = ['02 Ideias', '03 Referências'];
 
 export function sqlCofre(donoId) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(donoId || '')) throw new Error('Entre na sua conta antes de copiar o SQL.');
-  return String.raw`-- Cofre do Radar. Cole tudo no Supabase: SQL Editor > New query > Run
+  return String.raw`-- Cofre da Orluva. Cole tudo no Supabase: SQL Editor > New query > Run
 -- A conta que copiou este código vira a dona do cofre.
 
 create table if not exists public.cofre_pessoas (

@@ -1,10 +1,10 @@
-// Atualizações: procura versão nova no GitHub, baixa e mostra o pop-up para reiniciar.
+// Atualizações: procura versão nova no GitHub, baixa e mostra o painel para reiniciar.
 import { VERSAO } from './versao.js';
-import { toast, modal, esc, icon } from './util.js';
+import { toast, painelLateral, esc, icon } from './util.js';
 
 const FONTE = 'https://raw.githubusercontent.com/agenor01/radar-de-clientes/main/app/versao.json';
-const INSTALADOR = 'https://github.com/agenor01/radar-de-clientes/releases/latest/download/Radar-de-Clientes-Instalador.exe';
-const PROGRAMA = 2;                 // programa (main.js) que as telas novas aproveitam por inteiro
+const INSTALADOR = 'https://github.com/agenor01/radar-de-clientes/releases/latest/download/Orluva-Instalador.exe';
+const PROGRAMA = 3;                 // programa (main.js) que as telas novas aproveitam por inteiro
 const PROCURAR = 1800000;           // a cada 30 min com o app aberto
 const LEMBRAR = 4 * 3600000;        // quem clicou em "Depois" é lembrado depois de 4 h
 export { VERSAO };
@@ -21,17 +21,17 @@ let ultimaTecla = 0, mostrada = '', mostradaEm = 0, espera = null, baixada = 0;
 document.addEventListener('keydown', () => { ultimaTecla = Date.now(); }, true);
 
 function popup(titulo, texto, notas, botao, acao) {
-  const d = modal(`<h3 id="upd-t">${esc(titulo)}</h3><p class="muted" style="margin:0 0 14px">${esc(texto)}</p>
+  const d = painelLateral(`<h3 id="upd-t">${esc(titulo)}</h3><p class="muted" style="margin:0 0 14px">${esc(texto)}</p>
     ${notas ? `<p style="margin:0 0 4px;font-weight:500">O que mudou</p><p style="margin:0 0 18px">${esc(notas)}</p>` : ''}
     <div class="row"><span class="spacer"></span><button type="button" class="ghost" id="upd-depois">Depois</button><button type="button" class="pri" id="upd-agora">${icon('download')} ${esc(botao)}</button></div>`);
   d.setAttribute('aria-labelledby', 'upd-t');
   d.querySelector('#upd-depois').onclick = () => d.close();
   d.querySelector('#upd-agora').onclick = e => { e.currentTarget.disabled = true; acao(d); };
 }
-export const popupPrograma = notas => popup('Tem um programa novo do Radar', 'Esta parte precisa do instalador novo. Baixe, abra e instale por cima: seus clientes e ajustes continuam.', notas, 'Baixar instalador', d => { window.radar.open(INSTALADOR); d.close(); });
-const popupPronta = (versao, notas) => popup('Atualização pronta', `A versão ${versao} já foi baixada. O Radar fecha e abre sozinho em alguns segundos, e seus dados continuam iguais.`, notas, 'Reiniciar agora', () => window.radar.reiniciar());
+export const popupPrograma = notas => popup('Tem um programa novo da Orluva', 'Esta parte precisa do instalador novo. Baixe, abra e instale por cima: seus clientes e ajustes continuam.', notas, 'Baixar instalador', d => { window.radar.open(INSTALADOR); d.close(); });
+const popupPronta = (versao, notas) => popup('Atualização pronta', `A versão ${versao} já foi baixada. O app fecha e abre sozinho em alguns segundos, e seus dados continuam iguais.`, notas, 'Reiniciar agora', () => window.radar.reiniciar());
 // O programa v1.1 só baixa ao abrir: reiniciar faz ele baixar, e aí vem o aviso de pronta.
-const popupReabrir = (versao, notas) => popup('Saiu uma atualização', `Reinicie para o Radar baixar a versão ${versao}. Ele avisa quando estiver pronta, e seus dados continuam iguais.`, notas, 'Reiniciar agora', () => window.radar.reiniciar());
+const popupReabrir = (versao, notas) => popup('Saiu uma atualização', `Reinicie para o app baixar a versão ${versao}. Ele avisa quando estiver pronta, e seus dados continuam iguais.`, notas, 'Reiniciar agora', () => window.radar.reiniciar());
 
 // tipo: 'pronta' (já baixada), 'casca' (precisa do instalador) ou 'reabrir'.
 // Só aparece quando a pessoa não está digitando nem com outra janela aberta.
@@ -72,6 +72,6 @@ export function vigiarAtualizacoes() {
   if (window.radar.verificarAtualizacao) quieto(); // o v1.1 já procura sozinho ao abrir
   setInterval(quieto, PROCURAR);
   const antes = Number(localStorage.getItem('radar-versao'));
-  if (antes && antes < VERSAO) toast(`Radar atualizado para a versão ${VERSAO}.`);
+  if (antes && antes < VERSAO) toast(`Orluva atualizada para a versão ${VERSAO}.`);
   localStorage.setItem('radar-versao', VERSAO);
 }

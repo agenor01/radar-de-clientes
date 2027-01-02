@@ -8,7 +8,7 @@ function linha(txt) {
   t = t.replace(/!\[\[([^\]]+)\]\]/g, (_, n) => por(`<span class="cf-anexo">Anexo no Obsidian: ${n.split('|')[0]}</span>`));
   t = t.replace(/\[\[([^\]|\\]+)(?:\\?\|([^\]]+))?\]\]/g, (_, alvo, nome) => por(`<button type="button" class="cf-link" data-wiki="${alvo}">${nome || alvo.split('#')[0].split('/').pop()}</button>`));
   t = t.replace(/!\[([^\]]*)\]\([^)\s]+\)/g, (_, alt) => por(`<span class="cf-anexo">Imagem${alt ? ': ' + alt : ' da internet, não carregada'}</span>`));
-  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, nome, url) => por(`<a href="${url}" data-url="${url}" title="${url}">${nome}</a>`));
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, nome, url) => por(`<a href="${url}" data-url="${url}">${nome}</a>`));
   t = t.replace(/https?:\/\/(?:(?!&(?:quot|#39|lt|gt);)[^\s<\u0001])+(?<![.,;:!?)])/g, url => por(`<a href="${url}" data-url="${url}">${url}</a>`));
   t = t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^\w*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>').replace(/(^|\W)_([^_\s][^_]*)_(?=\W|$)/g, '$1<i>$2</i>')
     .replace(/~~([^~]+)~~/g, '<s>$1</s>').replace(/==([^=]+)==/g, '<mark>$1</mark>');

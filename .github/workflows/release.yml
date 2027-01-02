@@ -44,7 +44,8 @@ jobs:
           npm run vendor
           npx electron-builder --win dir --x64 --publish never
           makensis -DVERSAO=1.${{ steps.v.outputs.n }}.0 -DORIGEM="../dist/win-unpacked" build/instalador.nsi
-          cp "dist/Radar-de-Clientes-Instalador-1.${{ steps.v.outputs.n }}.0.exe" Radar-de-Clientes-Instalador.exe
+          cp "dist/Orluva-Instalador-1.${{ steps.v.outputs.n }}.0.exe" Orluva-Instalador.exe
+          cp Orluva-Instalador.exe Radar-de-Clientes-Instalador.exe # o link antigo continua valendo
 
       - name: Publicar Release
         if: steps.v.outputs.existe != '1'
@@ -57,8 +58,8 @@ jobs:
             echo
             echo "## Como instalar"
             echo
-            echo "Baixe **Radar-de-Clientes-Instalador.exe** aqui embaixo e abra. Quem já tem o app instalado não precisa baixar de novo: ele se atualiza sozinho (ou em Ajustes → Procurar atualizações)."
+            echo "Baixe **Orluva-Instalador.exe** aqui embaixo e abra. Quem já tem o app recebe as telas novas sozinho. Para mudar também o nome e o ícone no Windows, instale por cima: os clientes e os ajustes continuam."
           } > corpo.md
-          gh release create "v$N" Radar-de-Clientes-Instalador.exe --title "Versão $N" --notes-file corpo.md --latest
+          gh release create "v$N" Orluva-Instalador.exe Radar-de-Clientes-Instalador.exe --title "Versão $N" --notes-file corpo.md --latest
         env:
           GH_TOKEN: ${{ github.token }}

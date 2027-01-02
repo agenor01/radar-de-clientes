@@ -14,7 +14,7 @@ contextBridge.exposeInMainWorld('radar', {
     vigiar: ligar => call('cofre:vigiar', ligar), aoMudar: cb => ipcRenderer.on('cofre:mudou', () => cb()),
     estado: { ler: () => call('cofre:estado:ler'), gravar: v => call('cofre:estado:gravar', v) }
   },
-  casca: 2,
+  casca: 3,
   version: () => call('version'),
   onGoto: cb => ipcRenderer.on('goto', (e, v) => cb(v)),
   onAtualizacao: cb => ipcRenderer.on('atualizacao', (e, v) => cb(v)),

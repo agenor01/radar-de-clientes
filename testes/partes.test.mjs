@@ -87,3 +87,16 @@ test('markdown comum', () => {
   for (const x of ['<dd>ideia</dd>', '<dd>a, b</dd>', 'data-wiki="x"', '<h4>Título</h4>', '☐', '☑', '<b>forte</b>', '<i>leve</i>', 'snake_case_aqui']) assert.ok(h.includes(x), x + '\n' + h);
   assert.ok(!h.includes('oculto') && !h.includes('vazio'));
 });
+
+test('orluva: o nome mudou, mas os dados e o instalador continuam achando o Radar antigo', () => {
+  const ler = p => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8'), main = ler('main.js');
+  assert.ok(main.indexOf("app.setPath('userData', path.join(app.getPath('appData'), 'Radar de Clientes'))") > 0);
+  assert.ok(main.indexOf("app.setPath('userData'") < main.indexOf('app.whenReady'));
+  assert.match(ler('build/instalador.nsi'), /InstallDirRegKey HKCU "Software\\RadarDeClientes" "Pasta"/);
+  assert.match(ler('.github/workflows/release.yml'), /gh release create .* Orluva-Instalador\.exe Radar-de-Clientes-Instalador\.exe/);
+});
+
+test('telas: nada de onclick no HTML, que a política de segurança do app bloqueia', () => {
+  const js = new URL('../app/js/', import.meta.url);
+  for (const f of fs.readdirSync(js)) assert.doesNotMatch(fs.readFileSync(new URL(f, js), 'utf8'), /\son[a-z]+="/, f);
+});
