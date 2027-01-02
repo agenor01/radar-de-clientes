@@ -1,8 +1,8 @@
 ﻿# Roda os testes do Cofre, todos ao mesmo tempo.
 # Precisa de: ELECTRON (electron.exe 64 bits de teste, com testes\abridor.js em resources\app\main.js), PGLITE (pacote @electric-sql/pglite) SAIDA (pasta temporária),
-# ANTIGA e ANTIGA2 (código de duas versões anteriores, para provar a atualização a partir das duas).
+# ANTIGA e ANTIGA2 (código de duas versões anteriores, para provar a atualização a partir das duas). equipe.mjs usa o Playwright com Chromium.
 $projeto = Split-Path $PSScriptRoot
-$trabalhos = 'partes.test.mjs', 'permissoes.test.mjs', 'duas-pessoas.mjs', 'atualizacao.mjs', 'atualizacao.mjs 2' | ForEach-Object {
+$trabalhos = 'partes.test.mjs', 'permissoes.test.mjs', 'duas-pessoas.mjs', 'atualizacao.mjs', 'atualizacao.mjs 2', 'equipe.mjs' | ForEach-Object {
   Start-Job -Name $_ -ArgumentList $projeto, $_ -ScriptBlock {
     param($projeto, $teste)
     if ($teste -like '* 2') { $teste = $teste -replace ' 2$'; $env:ANTIGA = $env:ANTIGA2; $env:PORTA = '8992' }

@@ -1,26 +1,31 @@
 // Orluva: início, menu e navegação.
 import { $, $$, esc, icon, toast, on, deslizar } from './util.js';
-import { store, loadSettings, initStore, login, me, saveSettings } from './store.js';
+import { store, loadSettings, initStore, login, me, saveSettings, marcarTela } from './store.js';
 import { painel, buscar, funil, mapaView, metasView, ajustes, paleta, setFiltroFunil } from './views.js';
 import { abrirLead, fecharLead, atualizarGaveta, leadAberto } from './drawer.js';
 import { leadsArr, retornos, siteRuim, presenca, atrasado } from './leads.js';
 import { iniciarAbertura } from './splash.js';
 import { cofreView } from './cofre.js';
 import { cofre, iniciarCofre } from './cofre-dados.js';
+import { conjuntosView, sairDaSelecao } from './conjuntos.js';
+import { desenharEquipe } from './equipe.js';
 import { vigiarAtualizacoes } from './atualizar.js';
 
 const NAV = [
   ['painel', 'Painel', 'layout-dashboard', painel],
   ['buscar', 'Buscar negócios', 'search', buscar],
   ['funil', 'Funil', 'columns-3', funil],
+  ['conjuntos', 'Conjuntos', 'layers', conjuntosView],
   ['mapa', 'Mapa', 'map', mapaView],
   ['cofre', 'Cofre', 'folder', cofreView],
   ['metas', 'Metas', 'target', metasView],
   ['ajustes', 'Ajustes', 'settings', ajustes]
 ];
-let rota = 'painel';
+let rota = 'painel', naEquipe = false;
 
 export function ir(r) {
+  if (r !== rota) sairDaSelecao();
+  if (r !== rota || !naEquipe) { naEquipe = true; marcarTela(r); }
   rota = r;
   $$('#nav .nav-item').forEach(b => { b.classList.toggle('active', b.dataset.r === r); b.dataset.r === r ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   deslizar($('#nav'), 'menu');
@@ -43,7 +48,7 @@ function montarMenu() {
   document.addEventListener('keydown', e => {
     const typing = e.target.matches && e.target.matches('input,textarea,select');
     if (e.key === '/' && !typing && !document.querySelector('dialog[open]')) { e.preventDefault(); paleta(); }
-    if (e.key === 'Escape' && leadAberto() && !document.querySelector('dialog[open]')) fecharLead();
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (leadAberto()) fecharLead(); else if (sairDaSelecao()) ir(rota); }
   });
   window.radar.onGoto(r => ir(r));
 }
@@ -54,14 +59,7 @@ function atualizarLateral() {
   const q = [['retorno', 'Retornos pendentes', retornos().length], ['ruim', 'Sites ruins', ls.filter(siteRuim).length], ['semsite', 'Sem site', ls.filter(l => presenca(l) !== 'site').length], ['meus', 'Meus negócios', ls.filter(l => l.responsavel === me()).length]];
   $('#quick').innerHTML = q.map(([k, t, v]) => `<button class="nav-item" data-q="${k}"><span>${t}</span><span class="count">${v || ''}</span></button>`).join('');
   $('#brand-sub').textContent = me().split(' ')[0];
-  const card = $('#sync-card');
-  if (store.mode === 'cloud') {
-    const on = store.online.length ? store.online : [me()];
-    card.innerHTML = `<div class="ttl">Nuvem conectada</div><p>Tudo aparece na hora nos dois PCs.</p><div class="dots">${on.map(n => `<span class="who">${esc(n.split(' ')[0])}</span>`).join('')}</div>`;
-  } else {
-    card.innerHTML = `<div class="ttl">Só neste PC</div><p>Conecte a nuvem grátis para ver os mesmos dados que seu amigo.</p><button class="pri" style="width:100%" id="go-cloud">Conectar nuvem</button>`;
-    $('#go-cloud').onclick = () => ir('ajustes');
-  }
+  desenharEquipe($('#sync-card'), () => ir('ajustes'));
 }
 
 // Redesenha a tela quando os dados mudam (inclusive quando o amigo mexe).
@@ -139,6 +137,8 @@ async function boot() {
   on('data', aoMudarDados);
   on('presence', atualizarLateral);
   on('settings', atualizarLateral);
+  on('ir', ir);
+  setInterval(atualizarLateral, 60000); // "visto há 5 min" anda sozinho
   on('cofre', () => { const n = $('#n-cofre'), q = cofre.pessoas.filter(p => p.papel === 'pendente').length; n.textContent = q || ''; n.setAttribute('aria-label', q ? q + ' pedidos de acesso' : ''); });
   iniciarCofre();
   if (falha) toast(falha, { err: true, ms: 12000 });

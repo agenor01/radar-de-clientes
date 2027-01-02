@@ -53,8 +53,9 @@ try {
   await conectar(); const v0 = await versaoTela(); assert.ok(v0 < VERSAO);
   await ate(() => js(`!!document.querySelector('dialog[open] #upd-agora')||[...document.querySelectorAll('.toast')].some(t=>t.innerText.includes('Atualização ${VERSAO} baixada'))`), 'aviso no Radar antigo'); await foto('1-aviso-antigo');
   js(`document.querySelector('dialog[open] #upd-agora,.toast .pri').click()`).catch(() => {}); await conectar(); assert.equal(await versaoTela(), VERSAO); ok(`Radar na versão ${v0} baixou, avisou e reiniciou na ${VERSAO}`);
-  assert.ok(await js('window.radar.casca||1') < 3); await clicar('[data-r=cofre]'); await ate(() => js(`document.querySelector('#main').innerText.includes('O cofre precisa da nuvem')`), 'aba Cofre no programa antigo');
-  await clicar('[data-r=ajustes]'); await clicar('#upd-prog'); assert.ok(await js(`document.querySelector('dialog').innerText.includes('Baixar instalador')`)); await foto('2-programa'); await clicar('#upd-depois'); ok('aba Cofre abre sem instalar de novo, e Ajustes oferece o programa novo');
+  await ate(() => js(`!!document.querySelector('dialog.popup[open]')?.innerText.includes('Orluva atualizada para a versão ${VERSAO}')`), 'novidades'); await foto('1b-novidades'); await clicar('dialog.popup [data-fechar]');
+  const antigo = await js('window.radar.casca||1') < 3; await clicar('[data-r=cofre]'); await ate(() => js(`document.querySelector('#main').innerText.includes('O cofre precisa da nuvem')`), 'aba Cofre no programa antigo');
+  await clicar('[data-r=ajustes]'); assert.equal(await js(`!!document.querySelector('#upd-prog')`), antigo); if (antigo) { await clicar('#upd-prog'); assert.ok(await js(`document.querySelector('dialog[open]').innerText.includes('Baixar instalador')`)); await foto('2-programa'); await clicar('#upd-depois'); } ok('aba Cofre abre sem instalar de novo, e Ajustes só oferece o programa novo a quem tem o antigo');
 
   // versão seguinte sai com o app aberto e a pessoa digitando
   await clicar('[data-r=metas]'); const tecla = () => js(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'a',bubbles:true}))`);
@@ -62,12 +63,14 @@ try {
   await tecla(); publicar(VERSAO + 1, 'Novidade <b>de</b> teste');
   for (let i = 0; i < 8; i++) { await espera(700); await tecla(); const resto = await js(`document.querySelectorAll('dialog:not([open])').length`); if (resto) console.log('  (janela fechada ainda na página, volta ' + i + ')'); assert.equal(await js(`!!document.querySelector('dialog[open] #upd-t')`), false, 'não pode aparecer enquanto digita'); }
   await ate(() => js(`!!document.querySelector('dialog[open] #upd-t')`), 'pop-up'); await foto('3-popup');
-  assert.ok(await js(`document.querySelector('dialog').innerText.includes('Novidade <b>de</b> teste')`)); assert.equal(await js('document.activeElement.id'), 'upd-depois', 'Enter sem querer não reinicia');
+  assert.ok(await js(`document.querySelector('dialog[open]').innerText.includes('Novidade <b>de</b> teste')`)); assert.equal(await js('document.activeElement.id'), 'upd-depois', 'Enter sem querer não reinicia');
   await clicar('#upd-depois'); await espera(5000); assert.equal(await js(`!!document.querySelector('dialog[open] #upd-t')`), false); ok('pop-up aparece com o app aberto, espera parar de digitar e não insiste depois de "Depois"');
   await clicar('[data-r=ajustes]'); await clicar('#upd'); await ate(() => js(`!!document.querySelector('dialog[open] #upd-t')`), 'pop-up pelo botão');
   if (SO_AO_ABRIR) { assert.ok(await js(`document.querySelector('dialog[open]').innerText.includes('Reinicie para o app baixar')`)); clicar('#upd-agora').catch(() => {}); await conectar(); await ate(() => js(`!!document.querySelector('dialog[open]')?.innerText.includes('já foi baixada')`), 'aviso de pronta depois de reabrir'); }
   clicar('#upd-agora').catch(() => {}); await conectar(); assert.equal(await versaoTela(), VERSAO + 1);
-  await ate(() => js(`document.querySelector('#toasts').innerText.includes('Orluva atualizada para a versão ${VERSAO + 1}')`), 'confirmação'); ok('reiniciou na versão seguinte e confirmou');
+  await ate(() => js(`document.querySelector('dialog.popup[open]')?.innerText.includes('Orluva atualizada para a versão ${VERSAO + 1}')`), 'confirmação'); ok('reiniciou na versão seguinte e confirmou');
+
+  await clicar('dialog.popup [data-fechar]');
 
   // arquivo adulterado no caminho não entra
   publicar(VERSAO + 2, 'estragada'); fs.appendFileSync(path.join(PUB, 'app/js/app.js'), '\n//x'); await espera(SO_AO_ABRIR ? 500 : 5000);

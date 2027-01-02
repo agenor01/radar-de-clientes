@@ -1,6 +1,6 @@
 // Gaveta com tudo de um negócio: avaliação, análise, antes e depois, mensagem e histórico.
 import { $, $$, esc, icon, toast, nota, quando, brl, linkify, waNumber, painelLateral, deslizar } from './util.js';
-import { store, me, saveLead, deleteLead, getPrint, setPrint, getConfig } from './store.js';
+import { store, me, saveLead, deleteLead, getPrint, setPrint, getConfig, perfis } from './store.js';
 import { STATUS, statusNome, getLead, mudarStatus, avaliarLead, presenca, avatar, hist, MSG_PADRAO, atrasado } from './leads.js';
 import { problemasDo, textoProblema, PROBLEMAS, analiseRegras, Fatal, siteUrl } from './avaliar.js';
 import { analisarComIA, temIA } from './ia.js';
@@ -38,7 +38,7 @@ function render() {
     <button class="ghost" id="d-close" aria-label="Fechar">${icon('x')}</button></div>
     <div class="row wrap" style="margin-top:12px">
       <select id="d-status" aria-label="Etapa" style="width:auto">${STATUS.map(s => `<option value="${s.id}" ${l.status === s.id ? 'selected' : ''}>${s.nome}</option>`).join('')}</select>
-      <span class="row small muted" aria-label="Responsável">${avatar(l.responsavel || '?')} <select id="d-resp" aria-label="Responsável" style="width:auto;padding:5px 8px">${[...new Set([l.responsavel, me(), ...store.online].filter(Boolean))].map(n => `<option ${n === l.responsavel ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></span>
+      <span class="row small muted" aria-label="Responsável">${avatar(l.responsavel || '?')} <select id="d-resp" aria-label="Responsável" style="width:auto;padding:5px 8px">${[...new Set([l.responsavel, me(), ...store.online, ...perfis().map(p => p.nome)].filter(Boolean))].map(n => `<option ${n === l.responsavel ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></span>
       <span class="spacer"></span>
       ${l.site ? `<button class="ghost sm" data-url="${esc(siteUrl(l.site))}">${icon('globe')} Site</button>` : ''}
       ${l.social ? `<button class="ghost sm" data-url="${esc(linkify(l.social))}">${icon('at-sign')} Rede</button>` : ''}
