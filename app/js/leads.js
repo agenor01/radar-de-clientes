@@ -1,5 +1,5 @@
 // Regras do funil, histórico, retornos e metas.
-import { store, saveLead, me, setPrint, getConfig } from './store.js';
+import { store, saveLead, me, setPrint, getConfig, fotoDe } from './store.js';
 import { avaliarSite, analiseRegras, presenca, oportunidade } from './avaliar.js';
 import { inicioMes } from './util.js';
 import { registrar } from './github.js';
@@ -100,10 +100,11 @@ export function serie(dias = 30) {
   return { ini, a, m };
 }
 
-// Iniciais da pessoa.
-export function avatar(nome) {
+// Foto da pessoa, ou as iniciais se ela ainda não colocou uma.
+export function avatar(nome, cls = '') {
+  const foto = fotoDe(nome);
   const ini = String(nome).trim().split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase();
-  return `<span class="avatar" role="img" aria-label="${String(nome).replace(/["<>&]/g, '')}">${ini}</span>`;
+  return `<span class="avatar ${cls}" role="img" aria-label="${String(nome).replace(/["<>&]/g, '')}">${foto ? `<img src="${foto}" alt="">` : ini}</span>`;
 }
 
 // Mensagem padrão com variáveis.

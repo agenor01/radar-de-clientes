@@ -21,6 +21,12 @@ Depois disso as telas se atualizam sozinhas: o app procura ao abrir e a cada 30 
 
 Quem já usa o app vai em **Ajustes → Nuvem → Copiar código de convite** e manda para você. No seu app: **Ajustes → Nuvem → Tenho um código de convite**, cole, clique em **Conectar** e crie sua conta.
 
+## Foto, equipe e conjuntos
+
+- **Foto de perfil:** clique no seu nome, no canto de baixo do menu, ou vá em **Ajustes → Você**. Com a nuvem ligada, a equipe também vê.
+- **Quem está online:** o quadro **Equipe** mostra quem está com o app aberto, em que tela, e há quanto tempo os outros saíram.
+- **Conjuntos:** no **Funil**, clique em **Selecionar** (ou Ctrl + clique num cartão), marque as empresas e clique em **Juntar em conjunto**. Na busca é só marcar as caixinhas. Renomeie na aba **Conjuntos**.
+
 ## Cofre: notas do Obsidian com outras pessoas
 
 **Quem é dono do cofre (uma vez só)**

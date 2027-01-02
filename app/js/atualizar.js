@@ -1,6 +1,8 @@
 // Atualizações: procura versão nova no GitHub, baixa e mostra o painel para reiniciar.
-import { VERSAO } from './versao.js';
-import { toast, painelLateral, esc, icon } from './util.js';
+import { VERSAO, NOTAS } from './versao.js';
+import { toast, popup as abrirPopup, esc, icon } from './util.js';
+import { minhaFoto } from './store.js';
+import { trocarFoto } from './equipe.js';
 
 const FONTE = 'https://raw.githubusercontent.com/agenor01/radar-de-clientes/main/app/versao.json';
 const INSTALADOR = 'https://github.com/agenor01/radar-de-clientes/releases/latest/download/Orluva-Instalador.exe';
@@ -20,18 +22,28 @@ async function lerRemoto() {
 let ultimaTecla = 0, mostrada = '', mostradaEm = 0, espera = null, baixada = 0;
 document.addEventListener('keydown', () => { ultimaTecla = Date.now(); }, true);
 
+// Uma novidade por linha.
+const lista = notas => { const n = String(notas).split('\n').map(x => x.trim()).filter(Boolean); return n.length > 1 ? `<ul>${n.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(notas)}</p>`; };
 function popup(titulo, texto, notas, botao, acao) {
-  const d = painelLateral(`<h3 id="upd-t">${esc(titulo)}</h3><p class="muted" style="margin:0 0 14px">${esc(texto)}</p>
-    ${notas ? `<p style="margin:0 0 4px;font-weight:500">O que mudou</p><p style="margin:0 0 18px">${esc(notas)}</p>` : ''}
+  const d = abrirPopup(`<h3 id="upd-t">${esc(titulo)}</h3><p class="muted" style="margin:0 0 14px">${esc(texto)}</p>
+    ${notas ? `<p class="tit">O que mudou</p>${lista(notas)}` : ''}
     <div class="row"><span class="spacer"></span><button type="button" class="ghost" id="upd-depois">Depois</button><button type="button" class="pri" id="upd-agora">${icon('download')} ${esc(botao)}</button></div>`);
   d.setAttribute('aria-labelledby', 'upd-t');
   d.querySelector('#upd-depois').onclick = () => d.close();
   d.querySelector('#upd-agora').onclick = e => { e.currentTarget.disabled = true; acao(d); };
 }
+// Depois de atualizar: o que chegou. A foto é novidade da versão 12, então quem vem de antes dela já pode colocar.
+function popupNovidades(antes) {
+  const convida = antes < 12 && !minhaFoto();
+  const d = abrirPopup(`<h3 id="nov-t">Orluva atualizada para a versão ${VERSAO}</h3>${NOTAS ? `<p class="tit">O que mudou</p>${lista(NOTAS)}` : ''}
+    <div class="row"><span class="spacer"></span>${convida ? `<button type="button" class="ghost" data-fechar>Agora não</button><button type="button" class="pri" id="nov-foto">${icon('camera')} Colocar minha foto</button>` : '<button type="button" class="pri" data-fechar>Entendi</button>'}</div>`);
+  d.setAttribute('aria-labelledby', 'nov-t');
+  if (convida) d.querySelector('#nov-foto').onclick = trocarFoto;
+}
 export const popupPrograma = notas => popup('Tem um programa novo da Orluva', 'Esta parte precisa do instalador novo. Baixe, abra e instale por cima: seus clientes e ajustes continuam.', notas, 'Baixar instalador', d => { window.radar.open(INSTALADOR); d.close(); });
-const popupPronta = (versao, notas) => popup('Atualização pronta', `A versão ${versao} já foi baixada. O app fecha e abre sozinho em alguns segundos, e seus dados continuam iguais.`, notas, 'Reiniciar agora', () => window.radar.reiniciar());
+const popupPronta = (versao, notas) => popup('Atualização pronta', `A versão ${versao} já foi baixada. O app fecha e abre sozinho em alguns segundos, e seus dados continuam iguais.`, notas, 'Atualizar agora', () => window.radar.reiniciar());
 // O programa v1.1 só baixa ao abrir: reiniciar faz ele baixar, e aí vem o aviso de pronta.
-const popupReabrir = (versao, notas) => popup('Saiu uma atualização', `Reinicie para o app baixar a versão ${versao}. Ele avisa quando estiver pronta, e seus dados continuam iguais.`, notas, 'Reiniciar agora', () => window.radar.reiniciar());
+const popupReabrir = (versao, notas) => popup('Saiu uma atualização', `Reinicie para o app baixar a versão ${versao}. Ele avisa quando estiver pronta, e seus dados continuam iguais.`, notas, 'Atualizar agora', () => window.radar.reiniciar());
 
 // tipo: 'pronta' (já baixada), 'casca' (precisa do instalador) ou 'reabrir'.
 // Só aparece quando a pessoa não está digitando nem com outra janela aberta.
@@ -72,6 +84,6 @@ export function vigiarAtualizacoes() {
   if (window.radar.verificarAtualizacao) quieto(); // o v1.1 já procura sozinho ao abrir
   setInterval(quieto, PROCURAR);
   const antes = Number(localStorage.getItem('radar-versao'));
-  if (antes && antes < VERSAO) toast(`Orluva atualizada para a versão ${VERSAO}.`);
+  if (antes && antes < VERSAO) popupNovidades(antes);
   localStorage.setItem('radar-versao', VERSAO);
 }

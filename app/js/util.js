@@ -87,12 +87,13 @@ export function waNumber(p) {
 }
 export const linkify = u => !u ? '' : /^https?:\/\//i.test(u) ? u : u.startsWith('@') ? 'https://instagram.com/' + u.slice(1) : 'https://' + u;
 
-// ---------- painel lateral ----------
-// Abre ao lado e não trava a tela: dá para continuar usando o app com ele aberto.
-export function painelLateral(html, { onClose } = {}) {
-  document.querySelector('dialog.painel')?.close();
+// ---------- painel lateral e pop-up ----------
+// O painel abre ao lado e o pop-up no meio. Nenhum trava a tela: dá para continuar usando o app.
+export const popup = (html, op) => painelLateral(html, { ...op, cls: 'popup' });
+export function painelLateral(html, { onClose, cls = 'painel' } = {}) {
+  document.querySelector('dialog[open]')?.close();
   const d = document.createElement('dialog');
-  d.className = 'painel';
+  d.className = cls;
   d.innerHTML = html;
   document.body.append(d);
   const esc = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); d.close(); } };

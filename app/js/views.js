@@ -1,12 +1,14 @@
 // Telas do menu principal.
-import { $, $$, esc, icon, toast, brl, nota, quando, dataBR, norm, emit, painelLateral, deslizar, sleep } from './util.js';
-import { store, me, saveLead, getConfig, setConfig, saveSettings, SQL, testarConexao, localParaNuvem, logout } from './store.js';
+import { $, $$, esc, icon, toast, brl, nota, quando, dataBR, norm, emit, painelLateral, deslizar, sleep, on } from './util.js';
+import { store, me, saveLead, getConfig, setConfig, saveSettings, SQL, testarConexao, localParaNuvem, logout, minhaFoto } from './store.js';
 import { STATUS, statusNome, statusCor, leadsArr, getLead, novoLead, mudarStatus, atrasado, retornos, siteRuim, avaliarLead, placar, METAS_PADRAO, serie, avatar, oportunidade, presenca, MSG_PADRAO } from './leads.js';
 import { buscarOSM, buscarGoogle, PKEYS } from './busca.js';
 import { registrarBusca, testarGitHub, religarGitHub } from './github.js';
 import { procurarAtualizacao, VERSAO, programaAntigo, popupPrograma } from './atualizar.js';
 import { Fatal } from './avaliar.js';
 import { abrirLead } from './drawer.js';
+import { conjuntos, porLead, painelConjunto, barraSelecao, selecao, ligarSelecao } from './conjuntos.js';
+import { trocarFoto } from './equipe.js';
 import { carregarGoogleMaps, ESTILO_ESCURO } from './gmaps.js';
 
 const main = () => $('#main');
@@ -74,6 +76,17 @@ function grafico() {
 
 // ============ BUSCAR ============
 let resultados = [], buscando = false;
+const marcados = new Set(); // empresas marcadas na busca
+// Junta as marcadas. Quem ainda não está no funil entra nele primeiro.
+function barraBusca() {
+  barraSelecao($('#b-sel'), marcados, {
+    limpar: () => { marcados.clear(); tabela(); },
+    juntar: () => painelConjunto([...marcados], {
+      antes: async () => { for (const r of resultados) if (marcados.has(r.id) && !getLead(r.id)) await saveLead(novoLead(r)); },
+      depois: () => { marcados.clear(); tabela(); }, aviso: 'Quem ainda não está no funil entra nele também.'
+    })
+  });
+}
 export function buscar() {
   const s = store.settings;
   main().innerHTML = `<div class="view">
@@ -87,7 +100,7 @@ export function buscar() {
   <div class="card" style="margin-top:14px"><div class="card-h"><h2>Resultados <span class="dim" id="b-n"></span></h2>
     <div class="row"><div class="tabs" id="b-filt"><button class="on" data-f="all">Todos</button><button data-f="none">Sem site</button><button data-f="social">Só rede social</button><button data-f="site">Tem site</button></div>
     <button class="btn sm" id="b-addall">${icon('plus')} Adicionar sem site</button><button class="pri sm" id="b-check">${icon('gauge')} Avaliar sites</button></div></div>
-    <div id="b-tbl"></div></div></div>`;
+    <div id="b-tbl"></div></div><div id="b-sel"></div></div>`;
   $('#fbusca').onsubmit = async e => {
     e.preventDefault(); if (buscando) return;
     const term = $('#b-term').value.trim(), place = $('#b-place').value.trim(), src = $('#b-src').value;
@@ -95,6 +108,7 @@ export function buscar() {
     const st = t => { const el = $('#b-status'); if (el) { el.classList.remove('err'); el.innerHTML = `${icon('loader', 'spin-forever')} ${esc(t)}`; } };
     buscando = true;
     try {
+      marcados.clear();
       resultados = await (src === 'google' ? buscarGoogle : buscarOSM)(term, place, st);
       resultados.forEach(r => { presenca(r); r.op = oportunidade(r); });
       resultados.sort((a, b) => b.op - a.op);
@@ -117,18 +131,26 @@ export function buscar() {
 }
 function tabela() {
   const el = $('#b-tbl'); if (!el) return;
+  barraBusca();
   const f = ($('#b-filt .on') || {}).dataset?.f || 'all';
   const list = resultados.filter(r => f === 'all' || presenca(r) === f);
   $('#b-n').textContent = resultados.length ? `· ${list.length}` : '';
   if (!list.length) { el.innerHTML = `<div class="empty">${resultados.length ? 'Nada neste filtro.' : 'Faça uma busca acima. Dica: o Google traz telefone e avaliações; o mapa aberto é grátis mas tem menos dados.'}</div>`; return; }
-  el.innerHTML = `<table class="t"><thead><tr><th>Negócio</th><th>Presença</th><th>Contato</th><th style="width:70px">Chance</th><th style="width:150px"></th></tr></thead><tbody>${list.map(r => {
+  el.innerHTML = `<table class="t"><thead><tr><th class="sel"><input type="checkbox" id="b-todos" aria-label="Selecionar todos desta lista"></th><th>Negócio</th><th>Presença</th><th>Contato</th><th style="width:70px">Chance</th><th style="width:150px"></th></tr></thead><tbody>${list.map(r => {
     const l = getLead(r.id) || r, noFunil = !!getLead(r.id);
-    return `<tr data-id="${esc(r.id)}"><td><div class="nm">${esc(r.nome)}</div><div class="dim small">${esc(r.categoria)}${r.endereco ? ' · ' + esc(r.endereco) : ''}${r.reviews ? ` · ★ ${nota(r.rating)} (${r.reviews})` : ''}</div></td>
+    return `<tr data-id="${esc(r.id)}"><td class="sel"><input type="checkbox" data-sel aria-label="Selecionar ${esc(r.nome)}" ${marcados.has(r.id) ? 'checked' : ''}></td><td><div class="nm">${esc(r.nome)}</div><div class="dim small">${esc(r.categoria)}${r.endereco ? ' · ' + esc(r.endereco) : ''}${r.reviews ? ` · ★ ${nota(r.rating)} (${r.reviews})` : ''}</div></td>
     <td>${notaChip(l)}${r.site ? `<div class="dim small" style="margin-top:4px">${esc(r.site.replace(/^https?:\/\//, '').slice(0, 34))}</div>` : ''}</td>
     <td class="small">${esc(r.telefone || 'sem telefone')}</td>
     <td><div class="prog"><i style="width:${r.op}%"></i></div><div class="dim small">${r.op}</div></td>
     <td style="text-align:right">${noFunil ? `<button class="btn sm" data-open>${icon('eye')} Abrir</button><div class="dim small" style="margin-top:4px">${esc(statusNome(l.status))} · ${esc((l.responsavel || '').split(' ')[0])}</div>` : `<button class="btn sm" data-add>${icon('plus')} Funil</button>`}</td></tr>`;
   }).join('')}</tbody></table>`;
+  const todos = $('#b-todos'), pintar = () => { const n = list.filter(r => marcados.has(r.id)).length; todos.checked = n === list.length; todos.indeterminate = n > 0 && n < list.length; };
+  pintar();
+  el.onchange = e => {
+    if (e.target === todos) { for (const r of list) todos.checked ? marcados.add(r.id) : marcados.delete(r.id); $$('[data-sel]', el).forEach(c => { c.checked = todos.checked; }); }
+    else if (e.target.matches('[data-sel]')) { const id = e.target.closest('tr').dataset.id; e.target.checked ? marcados.add(id) : marcados.delete(id); }
+    pintar(); barraBusca();
+  };
   el.onclick = async e => {
     const tr = e.target.closest('tr[data-id]'); if (!tr) return;
     const r = resultados.find(x => x.id === tr.dataset.id);
@@ -179,8 +201,9 @@ function manual() {
 }
 
 // ============ FUNIL ============
-let filtroFunil = 'todos';
-export function setFiltroFunil(f) { filtroFunil = f; }
+let filtroFunil = 'todos', filtroConjunto = '';
+export function verConjunto(id) { filtroConjunto = id; filtroFunil = 'todos'; }
+export function setFiltroFunil(f) { filtroFunil = f; filtroConjunto = ''; }
 export function funil() {
   const meus = filtroFunil === 'meus', so = ['retorno', 'ruim', 'semsite'].includes(filtroFunil) ? filtroFunil : null;
   let ls = leadsArr();
@@ -188,23 +211,29 @@ export function funil() {
   if (so === 'retorno') ls = ls.filter(atrasado);
   if (so === 'ruim') ls = ls.filter(siteRuim);
   if (so === 'semsite') ls = ls.filter(l => presenca(l) !== 'site');
+  const cjs = conjuntos(), cj = cjs.find(c => c.id === filtroConjunto);
+  if (cj) ls = ls.filter(l => cj.ids.includes(l.id)); else filtroConjunto = '';
+  const nomes = porLead(cjs), marcando = selecao.ligada;
   const cols = STATUS.filter(s => s.id !== 'perdido');
   const perdidos = ls.filter(l => l.status === 'perdido').length;
   main().innerHTML = `<div class="view">
-  ${head('Funil', `<div class="tabs" id="f-filt">${[['todos', 'Todos'], ['meus', 'Só meus'], ['retorno', 'Retornos'], ['ruim', 'Site ruim'], ['semsite', 'Sem site']].map(([k, n]) => `<button data-f="${k}" class="${filtroFunil === k ? 'on' : ''}">${n}</button>`).join('')}</div>`)}
-  <div style="overflow:auto;padding-bottom:10px"><div class="board">${cols.map(c => {
+  ${head('Funil', `${cjs.length ? `<select id="f-cj" aria-label="Conjunto"><option value="">Todos os conjuntos</option>${cjs.map(c => `<option value="${esc(c.id)}" ${c.id === filtroConjunto ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>` : ''}<div class="tabs" id="f-filt">${[['todos', 'Todos'], ['meus', 'Só meus'], ['retorno', 'Retornos'], ['ruim', 'Site ruim'], ['semsite', 'Sem site']].map(([k, n]) => `<button data-f="${k}" class="${filtroFunil === k ? 'on' : ''}">${n}</button>`).join('')}</div><button class="btn sm" id="f-sel" aria-pressed="${marcando}">${marcando ? 'Cancelar seleção' : `${icon('check')} Selecionar`}</button>`)}
+  <div style="overflow:auto;padding-bottom:10px"><div class="board ${marcando ? 'marcando' : ''}">${cols.map(c => {
     const items = ls.filter(l => (l.status || 'achado') === c.id).sort((a, b) => (atrasado(b) - atrasado(a)) || (b.atualizadoEm || 0) - (a.atualizadoEm || 0));
     return `<div class="col" data-st="${c.id}"><div class="col-h">${c.nome}<span class="n">${items.length}</span>${c.id === 'fechado' ? `<span class="spacer"></span><span class="dim small">${brl(items.reduce((s, l) => s + (Number(l.valor) || 0), 0))}</span>` : ''}</div>
-    ${items.map(kcard).join('') || '<div class="empty" style="padding:16px 4px">Arraste para cá</div>'}</div>`;
+    ${items.map(l => kcard(l, nomes.get(l.id))).join('') || '<div class="empty" style="padding:16px 4px">Arraste para cá</div>'}</div>`;
   }).join('')}</div></div>
-  ${perdidos ? `<p class="dim small">${perdidos} marcado(s) como perdido ficam fora do quadro. Abra pela busca (/) se precisar.</p>` : ''}</div>`;
+  ${perdidos ? `<p class="dim small">${perdidos} marcado(s) como perdido ficam fora do quadro. Abra pela busca (/) se precisar.</p>` : ''}<div id="f-barra"></div></div>`;
   $('#f-filt').onclick = e => { const b = e.target.closest('button'); if (b) { filtroFunil = b.dataset.f; funil(); } };
   deslizar($('#f-filt'), 'funil');
+  if ($('#f-cj')) $('#f-cj').onchange = e => { filtroConjunto = e.target.value; funil(); };
+  $('#f-sel').onclick = () => { selecao.ligada = !selecao.ligada; selecao.ids.clear(); funil(); };
+  if (marcando) { ligarSelecao($('.board'), $('#f-barra'), funil); return; }
   let drag = null;
   for (const k of $$('.kcard')) {
     k.ondragstart = e => { drag = k.dataset.lead; k.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; };
     k.ondragend = () => k.classList.remove('dragging');
-    k.onclick = () => abrirLead(k.dataset.lead);
+    k.onclick = e => { if (!e.ctrlKey && !e.metaKey) return abrirLead(k.dataset.lead); e.stopPropagation(); selecao.ligada = true; selecao.ids.add(k.dataset.lead); funil(); };
   }
   for (const c of $$('.col')) {
     c.ondragover = e => { e.preventDefault(); c.classList.add('over'); };
@@ -220,9 +249,9 @@ export function funil() {
     };
   }
 }
-const kcard = l => `<div class="kcard ${atrasado(l) ? 'late' : ''}" draggable="true" data-lead="${esc(l.id)}">
+const kcard = (l, nomes = []) => `<div class="kcard ${atrasado(l) ? 'late' : ''}" draggable="true" data-lead="${esc(l.id)}">
   <div class="nm">${esc(l.nome)}</div><div class="sub">${esc([l.categoria, l.endereco].filter(Boolean).join(' · '))}</div>
-  <div class="meta">${notaChip(l)}${atrasado(l) ? `<span class="chip forte">Retornar hoje</span>` : l.retornoEm && l.status === 'mensagem' ? `<span class="chip">${icon('clock')} ${dataBR(l.retornoEm)}</span>` : ''}${l.status === 'fechado' && l.valor ? `<span class="chip forte">${brl(l.valor)}</span>` : ''}</div>${avatar(l.responsavel || '?')}</div>`;
+  <div class="meta">${notaChip(l)}${atrasado(l) ? `<span class="chip forte">Retornar hoje</span>` : l.retornoEm && l.status === 'mensagem' ? `<span class="chip">${icon('clock')} ${dataBR(l.retornoEm)}</span>` : ''}${l.status === 'fechado' && l.valor ? `<span class="chip forte">${brl(l.valor)}</span>` : ''}${nomes.map(n => `<span class="chip cj">${icon('layers')}<span>${esc(n)}</span></span>`).join('')}</div>${avatar(l.responsavel || '?')}</div>`;
 export function pedirValor(l) {
   return new Promise(res => {
     let ok = false;
@@ -311,12 +340,15 @@ export function metasView() {
 }
 
 // ============ AJUSTES ============
+// Troca só a foto, para não apagar o que estiver sendo digitado nos outros campos.
+on('foto', () => { const a = $('#f-perfil .avatar'); if (a) { a.outerHTML = avatar(me(), 'gg'); $('#foto').innerHTML = `${icon('camera')} ${minhaFoto() ? 'Trocar foto' : 'Colocar foto'}`; } });
 export function ajustes() {
   const s = store.settings, nuvem = store.mode === 'cloud';
   const k = (id, lb, ph, help) => `<div class="field"><label>${lb}</label><input id="${id}" type="password" placeholder="${ph}" value="${esc(s[id] || '')}" autocomplete="off"><div class="dim small" style="margin-top:4px">${help}</div></div>`;
   main().innerHTML = `<div class="view">${head('Ajustes')}
   <div class="grid settings">
   <form class="card" id="f-perfil"><div class="card-h"><h2>Você</h2></div>
+    <div class="row" style="margin-bottom:16px;gap:14px">${avatar(me(), 'gg')}<button type="button" class="btn sm" id="foto">${icon('camera')} ${minhaFoto() ? 'Trocar foto' : 'Colocar foto'}</button></div>
     <div class="field"><label>Seu nome (aparece nas mensagens e no PDF)</label><input id="nome" value="${esc(s.nome || '')}" ${nuvem ? 'disabled' : ''}>${nuvem ? '<div class="dim small" style="margin-top:4px">Com a nuvem ligada, o nome vem da sua conta.</div>' : ''}</div>
     <div class="row"><div class="field" style="flex:1"><label>Seu WhatsApp</label><input id="whats" value="${esc(s.whats || '')}" placeholder="(82) 9…"></div><div class="field" style="flex:1"><label>Seu Instagram</label><input id="insta" value="${esc(s.insta || '')}" placeholder="@seuperfil"></div></div>
     <div class="card-h" style="margin-top:8px"><h2>Chaves de API (ficam só neste PC)</h2></div>
@@ -350,6 +382,7 @@ export function ajustes() {
     <div class="field"><label>Token</label><input id="ghToken" type="password" value="${esc(getConfig('ghToken', ''))}" placeholder="github_pat_…" autocomplete="off"></div>
     <div class="row"><div class="status-line" id="gh-st"></div><span class="spacer"></span>${getConfig('ghRepo') ? `<button type="button" class="ghost sm" id="gh-off">${icon('x')} Desligar</button>` : ''}<button class="pri">${icon('check')} Salvar e testar</button></div></form>
   </div></div></div>`;
+  $('#foto').onclick = trocarFoto;
   $('#f-perfil').onsubmit = async e => {
     e.preventDefault();
     const v = id => ($('#' + id) || {}).value?.trim() ?? '';
