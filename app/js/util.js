@@ -36,16 +36,29 @@ document.addEventListener('pointerover', e => {
 document.addEventListener('animationend', e => { if (e.target.classList && e.target.classList.contains('hov') && e.animationName.startsWith('ic-')) e.target.classList.remove('hov'); });
 
 // ---------- avisos ----------
+// Uma faixa no pé da tela, sem cobrir nada: diz o que aconteceu e oferece desfazer. O aviso novo troca o anterior.
 export function toast(msg, opts = {}) {
-  const host = $('#toasts');
   const t = document.createElement('div');
   t.className = 'toast' + (opts.err ? ' err' : '');
-  t.innerHTML = `${icon(opts.err ? 'alert-triangle' : (opts.icon || 'check'))}<span>${esc(msg)}</span>${opts.undo ? '<button class="ghost sm">Desfazer</button>' : ''}${opts.acao ? `<button class="pri sm">${esc(opts.acao[0])}</button>` : ''}`;
+  t.innerHTML = `${icon(opts.err ? 'alert-triangle' : (opts.icon || 'check'))}<span>${esc(msg)}</span>${opts.undo ? '<button class="btn sm">Desfazer</button>' : ''}${opts.acao ? `<button class="btn sm">${esc(opts.acao[0])}</button>` : ''}`;
   if (opts.undo) t.querySelector('button').onclick = () => { opts.undo(); t.remove(); };
   if (opts.acao) t.querySelector('button').onclick = () => { opts.acao[1](); t.remove(); };
-  host.append(t);
-  setTimeout(() => t.classList.add('out'), opts.ms || 4200);
-  setTimeout(() => t.remove(), (opts.ms || 4200) + 400);
+  $('#toasts').replaceChildren(t);
+  const ms = opts.ms || (opts.undo ? 8000 : 5000);
+  setTimeout(() => t.classList.add('out'), ms);
+  setTimeout(() => t.remove(), ms + 400);
+}
+
+// ---------- marcador que desliza até o item ativo ----------
+// "chave" guarda o último lugar: telas que se redesenham continuam o movimento em vez de recomeçar.
+const lugares = {};
+export function deslizar(el, chave) {
+  const b = el && el.querySelector(':scope>.active,:scope>.on'); if (!b) return;
+  let m = el.querySelector(':scope>.marca');
+  const por = o => { for (const k in o) m.style.setProperty('--' + k, o[k] + 'px'); };
+  el.classList.add('desliza');
+  if (!m) { m = document.createElement('span'); m.className = 'marca'; el.prepend(m); m.style.transition = 'none'; if (lugares[chave]) { por(lugares[chave]); m.getBoundingClientRect(); m.style.transition = ''; } else requestAnimationFrame(() => { m.style.transition = ''; }); }
+  por(lugares[chave] = { x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight });
 }
 
 // ---------- formatos ----------
@@ -74,14 +87,18 @@ export function waNumber(p) {
 }
 export const linkify = u => !u ? '' : /^https?:\/\//i.test(u) ? u : u.startsWith('@') ? 'https://instagram.com/' + u.slice(1) : 'https://' + u;
 
-// ---------- modal ----------
-export function modal(html, { wide = false, onClose } = {}) {
+// ---------- painel lateral ----------
+// Abre ao lado e não trava a tela: dá para continuar usando o app com ele aberto.
+export function painelLateral(html, { onClose } = {}) {
+  document.querySelector('dialog.painel')?.close();
   const d = document.createElement('dialog');
-  d.className = 'modal' + (wide ? ' wide' : '');
+  d.className = 'painel';
   d.innerHTML = html;
   document.body.append(d);
-  d.addEventListener('close', () => { d.remove(); onClose && onClose(); });
-  d.addEventListener('click', e => { if (e.target === d) d.close(); });
-  d.showModal();
+  const esc = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); d.close(); } };
+  document.addEventListener('keydown', esc, true);
+  d.addEventListener('close', () => { document.removeEventListener('keydown', esc, true); d.remove(); onClose && onClose(); });
+  d.querySelectorAll('[data-fechar]').forEach(b => { b.onclick = () => d.close(); });
+  d.show();
   return d;
 }

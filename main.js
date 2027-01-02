@@ -1,4 +1,4 @@
-// Radar de Clientes — processo principal (Electron)
+// Orluva (antes Radar de Clientes): processo principal (Electron)
 const { app, BrowserWindow, ipcMain, shell, dialog, Notification, session, net } = require('electron');
 const crypto = require('crypto');
 const path = require('path');
@@ -6,6 +6,8 @@ const fs = require('fs');
 const { criarDisco, limparCopias } = require('./cofre-disco');
 
 const TESTE = !app.isPackaged; // ganchos de teste só funcionam fora do instalador
+// O app mudou de nome na versão 11, mas os dados continuam na pasta de sempre. Mudar isto apaga o funil de todo mundo da tela.
+app.setPath('userData', path.join(app.getPath('appData'), 'Radar de Clientes'));
 if (TESTE && process.env.RADAR_DATA) app.setPath('userData', process.env.RADAR_DATA); // antes de tudo, para o teste nunca tocar nos dados reais
 const DATA = () => app.getPath('userData');
 const file = n => path.join(DATA(), n);
@@ -16,11 +18,11 @@ let win;
 function createWindow() {
   win = new BrowserWindow({
     width: 1360, height: 860, minWidth: 1080, minHeight: 680,
-    backgroundColor: '#0b0b0c', show: false,
-    title: 'Radar de Clientes',
+    backgroundColor: '#0a0d18', show: false,
+    title: 'Orluva',
     icon: path.join(__dirname, 'build', 'icon.png'),
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#0b0b0c', symbolColor: '#a1a1aa', height: 36 },
+    titleBarOverlay: { color: '#0a0d18', symbolColor: '#c5cad6', height: 36 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false }
   });
   win.removeMenu();
@@ -147,7 +149,7 @@ ipcMain.handle('version', () => app.getVersion());
 // O app baixa as telas novas (pasta app/) de um repositório público do GitHub, confere o hash
 // de cada arquivo e usa a versão nova na próxima vez que abrir. Nada é executado fora do app.
 const FONTE = 'https://raw.githubusercontent.com/agenor01/radar-de-clientes/main/';
-const CASCA = 2; // versão do main.js/preload.js (igual à do preload); se o manifesto pedir mais, é preciso baixar o app de novo
+const CASCA = 3; // versão do main.js/preload.js (igual à do preload); se o manifesto pedir mais, é preciso baixar o app de novo
 const lerVersao = dir => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'versao.json'), 'utf8')).versao || 0; } catch { return 0; } };
 function pastaUI() {
   const emb = path.join(__dirname, 'app'), baixada = file('ui');

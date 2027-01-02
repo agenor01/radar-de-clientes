@@ -22,18 +22,18 @@ export function carregarGoogleMaps(key) {
 
 export const ESTILO_ESCURO = [
   { elementType: 'geometry', stylers: [{ color: '#141416' }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: '#8a8a92' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#0b0b0c' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#939bae' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#0a0d18' }] },
   { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-  { featureType: 'administrative', elementType: 'geometry', stylers: [{ color: '#2a2a2e' }] },
-  { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#c4c4cc' }] },
+  { featureType: 'administrative', elementType: 'geometry', stylers: [{ color: '#30384f' }] },
+  { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#c5cad6' }] },
   { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#232327' }] },
-  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#1a1a1d' }] },
-  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#2e2e33' }] },
-  { featureType: 'road.highway', elementType: 'labels.text.fill', stylers: [{ color: '#a1a1aa' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#1f2538' }] },
+  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#171c2c' }] },
+  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#30384f' }] },
+  { featureType: 'road.highway', elementType: 'labels.text.fill', stylers: [{ color: '#c5cad6' }] },
   { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0a1016' }] },
-  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#3d4a57' }] },
-  { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#121214' }] }
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#060811' }] },
+  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#5f6a85' }] },
+  { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#0e1220' }] }
 ];

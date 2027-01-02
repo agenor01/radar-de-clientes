@@ -25,7 +25,7 @@ function guardarRascunho(id, r) { const t = rascunhos(); if (r) t[id] = r; else 
 export function cofreView() {
   const pronto = cofre.estado === 'pronto';
   main().innerHTML = `<div class="view" id="cofre">
-    <div class="page-head draw-in">${icon('folder')}<span>Cofre</span><span class="spacer"></span>
+    <div class="page-head"><h1>Cofre</h1><span class="spacer"></span>
       ${pronto && cofre.papel === 'dono' ? `<button class="btn sm" id="cf-acesso">${icon('users')} Pastas e pessoas</button>` : ''}
       ${pronto && podeEditar() && cofre.pastas.length ? `<button class="pri sm" id="cf-nova">${icon('plus')} Nova nota</button>` : ''}</div>
     <div id="cf-corpo"></div></div>`;
@@ -57,7 +57,7 @@ export function cofreView() {
 function antes() {
   const caixa = (ic, t, p, extra = '') => `<div class="card cf-vazio">${icon(ic)}<h2>${t}</h2><p>${p}</p>${extra}</div>`;
   switch (cofre.estado) {
-    case 'carregando': return `<div class="cofre" aria-busy="true" aria-label="Carregando o cofre"><div class="card cf-lado">${esqueleto(9)}</div><div class="card cf-nota-area">${esqueleto(6)}</div></div>`;
+    case 'carregando': return `<p class="cf-carrega" role="status">${icon('loader', 'spin-forever')} Carregando as notas do cofre…</p>`;
     case 'local': return caixa('cloud-off', 'O cofre precisa da nuvem', 'É por ela que as notas chegam para as outras pessoas. Conecte em Ajustes e volte aqui.', '<button class="pri" data-go="ajustes">Conectar nuvem</button>');
     case 'erro': return caixa('alert-triangle', 'Não deu para abrir o cofre', esc(cofre.erro), '<button class="pri" id="cf-tentar">Tentar de novo</button>');
     case 'pendente': return caixa('clock', 'Pedido enviado', 'Quando a pessoa dona do cofre liberar, as notas aparecem aqui sozinhas.');
@@ -67,7 +67,6 @@ function antes() {
        <div class="row"><button class="pri" id="cf-sql">${icon('copy')} Copiar código</button><button class="btn" id="cf-tentar">Já colei, continuar</button></div>`);
   }
 }
-const esqueleto = n => Array.from({ length: n }, (_, i) => `<div class="cf-osso" style="width:${[70, 92, 55, 84, 63][i % 5]}%"></div>`).join('');
 function ligarAntes() {
   const t = $('#cf-tentar'), s = $('#cf-sql'), p = $('#cf-pedir');
   if (t) t.onclick = async () => { t.disabled = true; await carregarCofre(); if (cofre.estado === 'sem-tabelas') toast('O código ainda não foi rodado no Supabase.', { err: true }); if (aberta()) cofreView(); };
@@ -115,7 +114,7 @@ function area() {
   }
   if (modo === 'editar') return editor(el, n);
   el.innerHTML = `<header class="cf-topo"><div><h2>${esc(nome(n.caminho))}</h2><p>${esc(n.caminho.split('/').slice(0, -1).join(' / '))}. ${esc(primeiro(n.autor_nome))} salvou ${quando(Date.parse(n.atualizado_em))}.</p></div>
-    ${podeEditar() ? `<div class="row"><button class="ghost sm" id="cf-apagar" title="Vai para a lixeira do Obsidian">${icon('trash-2')} Apagar</button><button class="pri sm" id="cf-editar">${icon('pencil')} Editar</button></div>` : '<span class="cf-so">Só leitura</span>'}</header>
+    ${podeEditar() ? `<div class="row"><button class="ghost sm" id="cf-apagar">${icon('trash-2')} Apagar</button><button class="pri sm" id="cf-editar">${icon('pencil')} Editar</button></div>` : '<span class="cf-so">Só leitura</span>'}</header>
     <div id="cf-aviso" aria-live="polite"></div><article class="cf-texto">${mostrarNota(n.conteudo) || '<p class="cf-nada">Nota vazia.</p>'}</article>`;
   aviso();
   $('.cf-texto', el).onclick = e => {
@@ -133,7 +132,7 @@ function area() {
     try {
       const r = await apagarNota(n);
       if (r.status === 'mudou') toast(`${primeiro(r.nota.autor_nome)} mudou esta nota agora. Leia de novo antes de apagar.`, { err: true });
-      else toast(`"${nome(n.caminho)}" foi apagada.`, { ms: 9000, undo: async () => { try { const v = await salvarNota(n.caminho, n.conteudo, r.nota ? r.nota.versao : null); abrir(v.nota.id); } catch (x) { toast(x.message, { err: true }); } } });
+      else toast(`"${nome(n.caminho)}" foi para a lixeira do Obsidian.`, { ms: 9000, undo: async () => { try { const v = await salvarNota(n.caminho, n.conteudo, r.nota ? r.nota.versao : null); abrir(v.nota.id); } catch (x) { toast(x.message, { err: true }); } } });
     } catch (x) { toast(x.message, { err: true }); }
     area();
   };
@@ -142,7 +141,7 @@ function area() {
 function editor(el, n) {
   const r = rascunho(n.id) || { texto: lf(n.conteudo), base: n.versao };
   el.innerHTML = `<header class="cf-topo"><div><h2>${esc(nome(n.caminho))}</h2><p id="cf-st" role="status"></p></div>
-    <div class="row"><button class="ghost sm" id="cf-descartar">Descartar</button><button class="pri sm" id="cf-salvar" title="Ctrl + S">${icon('check')} Salvar</button></div></header>
+    <div class="row"><button class="ghost sm" id="cf-descartar">Descartar</button><button class="pri sm" id="cf-salvar" aria-keyshortcuts="Control+S">${icon('check')} Salvar</button></div></header>
     <div id="cf-aviso" aria-live="polite"></div><textarea id="cf-txt" aria-label="Texto da nota" spellcheck="true"></textarea>`;
   const t = $('#cf-txt'); t.value = r.texto;
   const st = () => { const igual = t.value === lf(n.conteudo) && r.base === n.versao; $('#cf-st').textContent = igual ? 'Sem alterações.' : 'Alterações não salvas. O rascunho fica guardado neste PC.'; return igual; };
@@ -223,10 +222,10 @@ async function conectarPasta() {
 }
 function textoPonte() {
   const p = cofre.ponte;
-  if (!window.radar.cofre) return 'Para ligar a pasta do Obsidian, instale o programa novo do Radar neste PC.';
+  if (!window.radar.cofre) return 'Para ligar a pasta do Obsidian, instale o programa novo da Orluva neste PC.';
   if (!store.settings.cofrePasta) return 'Este PC ainda não está ligado a um cofre. Ligue no PC onde fica o seu Obsidian.';
   if (p.erro) return p.erro;
-  return p.em ? `Sincronizado ${quando(p.em)}. Funciona enquanto o Radar está aberto.` : 'Sincronizando…';
+  return p.em ? `Sincronizado ${quando(p.em)}. Funciona enquanto a Orluva está aberta.` : 'Sincronizando…';
 }
 async function acesso(el) {
   const p = cofre.ponte, ligado = !!store.settings.cofrePasta && !!window.radar.cofre;
@@ -241,7 +240,7 @@ async function acesso(el) {
       <div id="cf-confirma"></div><button class="${ligado ? 'btn' : 'pri'} sm" id="cf-ligar">${ligado ? 'Trocar pasta' : 'Escolher pasta do cofre'}</button>
       ${p.seguradas.length ? `<h4>Não subiram porque parecem ter senha ou chave</h4><ul class="cf-lst">${p.seguradas.map(c => li(c, 'tire a senha da nota')).join('')}</ul>` : ''}
       ${p.ignoradas.length ? `<h4>Não subiram</h4><ul class="cf-lst">${p.ignoradas.map(i => li(i.caminho, i.motivo)).join('')}</ul>` : ''}</section>
-    ${ligado ? `<section class="cf-sec"><h3>Pastas compartilhadas</h3><p class="cf-ajuda">Só as notas de texto das pastas marcadas vão para a nuvem. Desmarcar tira da nuvem e não mexe nos seus arquivos.</p><div id="cf-pastas">${esqueleto(4)}</div></section>` : ''}`;
+    ${ligado ? `<section class="cf-sec"><h3>Pastas compartilhadas</h3><p class="cf-ajuda">Só as notas de texto das pastas marcadas vão para a nuvem. Desmarcar tira da nuvem e não mexe nos seus arquivos.</p><div id="cf-pastas"><p class="cf-carrega" role="status">Lendo as pastas…</p></div></section>` : ''}`;
   $('#cf-voltar').onclick = () => { modo = 'ver'; area(); };
   $('#cf-ligar').onclick = conectarPasta;
   confirmarApagar();

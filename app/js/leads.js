@@ -5,12 +5,12 @@ import { inicioMes } from './util.js';
 import { registrar } from './github.js';
 
 export const STATUS = [
-  { id: 'achado', nome: 'Achado', cor: '#71717a' },
-  { id: 'avaliado', nome: 'Avaliado', cor: '#60a5fa' },
-  { id: 'mensagem', nome: 'Mensagem enviada', cor: '#facc15' },
-  { id: 'respondeu', nome: 'Respondeu', cor: '#a78bfa' },
-  { id: 'fechado', nome: 'Fechado', cor: '#4ade80' },
-  { id: 'perdido', nome: 'Perdido', cor: '#f87171' }
+  { id: 'achado', nome: 'Achado', cor: '#5f6a85' },
+  { id: 'avaliado', nome: 'Avaliado', cor: '#8993ac' },
+  { id: 'mensagem', nome: 'Mensagem enviada', cor: '#c5cad6' },
+  { id: 'respondeu', nome: 'Respondeu', cor: '#f4f5f8' },
+  { id: 'fechado', nome: 'Fechado', cor: '#5d7cf5' },
+  { id: 'perdido', nome: 'Perdido', cor: '#39425c' }
 ];
 export const statusNome = id => (STATUS.find(s => s.id === id) || STATUS[0]).nome;
 export const statusCor = id => (STATUS.find(s => s.id === id) || STATUS[0]).cor;
@@ -100,12 +100,10 @@ export function serie(dias = 30) {
   return { ini, a, m };
 }
 
-// Cor de avatar estável por nome.
+// Iniciais da pessoa.
 export function avatar(nome) {
-  const cores = ['#ff7a66', '#60a5fa', '#4ade80', '#facc15', '#a78bfa', '#f472b6', '#2dd4bf'];
-  let h = 0; for (const c of String(nome)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const ini = String(nome).trim().split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase();
-  return `<span class="avatar" title="${String(nome).replace(/"/g, '')}" style="background:${cores[h % cores.length]}">${ini}</span>`;
+  return `<span class="avatar" role="img" aria-label="${String(nome).replace(/["<>&]/g, '')}">${ini}</span>`;
 }
 
 // Mensagem padrão com variáveis.

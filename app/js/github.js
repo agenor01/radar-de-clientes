@@ -53,7 +53,7 @@ function corpoNegocio(l) {
     l.reviews && `- Avaliações no Google: ${notaTxt(l.rating)} (${l.reviews})`,
     `- Presença: ${{ none: 'sem site', social: 'só rede social', site: 'tem site' }[presenca(l)] || '–'}`,
     `- Adicionado por ${md(l.criadoPor || me())} em ${quandoTxt(l.criadoEm)}`,
-    '', '_Registro automático do Radar de Clientes. Cada operação aparece nos comentários._'
+    '', '_Registro automático da Orluva. Cada operação aparece nos comentários._'
   ];
   return linhas.filter(x => x !== undefined && x !== null && x !== false && x !== 0).join('\n');
 }

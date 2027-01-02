@@ -1,2 +1,2 @@
 // Gerado por scripts/manifest.js
-export const VERSAO = 10;
+export const VERSAO = 11;

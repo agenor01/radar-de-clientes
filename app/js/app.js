@@ -1,5 +1,5 @@
-// Radar de Clientes — início, menu e navegação.
-import { $, $$, esc, icon, toast, on, sleep } from './util.js';
+// Orluva: início, menu e navegação.
+import { $, $$, esc, icon, toast, on, deslizar } from './util.js';
 import { store, loadSettings, initStore, login, me, saveSettings } from './store.js';
 import { painel, buscar, funil, mapaView, metasView, ajustes, paleta, setFiltroFunil } from './views.js';
 import { abrirLead, fecharLead, atualizarGaveta, leadAberto } from './drawer.js';
@@ -22,7 +22,8 @@ let rota = 'painel';
 
 export function ir(r) {
   rota = r;
-  $$('#nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.r === r));
+  $$('#nav .nav-item').forEach(b => { b.classList.toggle('active', b.dataset.r === r); b.dataset.r === r ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  deslizar($('#nav'), 'menu');
   (NAV.find(n => n[0] === r) || NAV[0])[3]();
   $('#main').scrollTop = 0;
 }
@@ -34,12 +35,11 @@ function montarMenu() {
   $('#nav').onclick = e => { const b = e.target.closest('[data-r]'); if (b) ir(b.dataset.r); };
   $('#open-search').onclick = paleta;
   $('#quick').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { setFiltroFunil(b.dataset.q); ir('funil'); } };
-  $('#brand').onclick = () => ir('ajustes');
+  $('#brand').onclick = () => ir('painel');
   $('#main').addEventListener('click', e => {
     const li = e.target.closest('[data-lead]'); if (li) abrirLead(li.dataset.lead);
     const go = e.target.closest('[data-go]'); if (go) ir(go.dataset.go);
   });
-  $('#drawer-scrim').onclick = fecharLead;
   document.addEventListener('keydown', e => {
     const typing = e.target.matches && e.target.matches('input,textarea,select');
     if (e.key === '/' && !typing && !document.querySelector('dialog[open]')) { e.preventDefault(); paleta(); }
@@ -51,15 +51,15 @@ function montarMenu() {
 function atualizarLateral() {
   const ls = leadsArr();
   const n = $('#n-funil'); if (n) n.textContent = ls.filter(l => !['fechado', 'perdido'].includes(l.status)).length || '';
-  const q = [['retorno', 'Retornos pendentes', '#ff7a66', retornos().length], ['ruim', 'Sites ruins', '#fb923c', ls.filter(siteRuim).length], ['semsite', 'Sem site', '#60a5fa', ls.filter(l => presenca(l) !== 'site').length], ['meus', 'Meus negócios', '#a1a1aa', ls.filter(l => l.responsavel === me()).length]];
-  $('#quick').innerHTML = q.map(([k, t, c, v]) => `<button class="nav-item" data-q="${k}"><span class="sq" style="background:${c}"></span><span>${t}</span><span class="count">${v || ''}</span></button>`).join('');
+  const q = [['retorno', 'Retornos pendentes', retornos().length], ['ruim', 'Sites ruins', ls.filter(siteRuim).length], ['semsite', 'Sem site', ls.filter(l => presenca(l) !== 'site').length], ['meus', 'Meus negócios', ls.filter(l => l.responsavel === me()).length]];
+  $('#quick').innerHTML = q.map(([k, t, v]) => `<button class="nav-item" data-q="${k}"><span>${t}</span><span class="count">${v || ''}</span></button>`).join('');
   $('#brand-sub').textContent = me().split(' ')[0];
   const card = $('#sync-card');
   if (store.mode === 'cloud') {
     const on = store.online.length ? store.online : [me()];
-    card.innerHTML = `<div class="badge-ico">${icon('cloud')}</div><div class="ttl">Nuvem conectada</div><p>Tudo aparece na hora nos dois PCs.</p><div class="dots">${on.map(n => `<span class="who"><i></i>${esc(n.split(' ')[0])}</span>`).join('')}</div>`;
+    card.innerHTML = `<div class="ttl">Nuvem conectada</div><p>Tudo aparece na hora nos dois PCs.</p><div class="dots">${on.map(n => `<span class="who">${esc(n.split(' ')[0])}</span>`).join('')}</div>`;
   } else {
-    card.innerHTML = `<div class="badge-ico">${icon('cloud-off')}</div><div class="ttl">Só neste PC</div><p>Conecte a nuvem grátis para ver os mesmos dados que seu amigo.</p><button class="pri" style="width:100%" id="go-cloud">Conectar nuvem</button>`;
+    card.innerHTML = `<div class="ttl">Só neste PC</div><p>Conecte a nuvem grátis para ver os mesmos dados que seu amigo.</p><button class="pri" style="width:100%" id="go-cloud">Conectar nuvem</button>`;
     $('#go-cloud').onclick = () => ir('ajustes');
   }
 }
@@ -73,7 +73,7 @@ function aoMudarDados(d) {
     atualizarGaveta();
     const a = document.activeElement;
     const digitando = a && $('#main').contains(a) && a.matches('input,textarea,select');
-    if (!digitando && !document.querySelector('dialog[open]') && rota !== 'buscar' && rota !== 'ajustes' && rota !== 'mapa' && rota !== 'cofre') ir(rota);
+    if (!digitando && rota !== 'buscar' && rota !== 'ajustes' && rota !== 'mapa' && rota !== 'cofre') ir(rota);
   }, 120);
   if (d && d.remote && d.by && d.by !== me()) avisoAmigo(d.by);
 }
@@ -94,15 +94,15 @@ function checarRetornos() {
 function telaLogin() {
   return new Promise(res => {
     const el = $('#login'); el.hidden = false;
-    el.innerHTML = `<form class="card login-box draw-in" id="flogin"><div class="brand-logo" style="width:34px;height:34px"></div><h1>Entrar no Radar</h1><p class="muted small" style="margin:0 0 18px">Use a mesma conta nos dois computadores para ver os mesmos dados.</p>
-      <div class="tabs" id="lt" style="margin-bottom:14px"><button type="button" class="on" data-m="entrar">Entrar</button><button type="button" data-m="criar">Criar conta</button></div>
+    el.innerHTML = `<form class="card login-box draw-in" id="flogin"><img src="img/logo.svg" alt="Orluva"><h1>Entrar na sua conta</h1><p class="muted small" style="margin:0 0 18px">Use a mesma conta nos dois computadores para ver os mesmos dados.</p>
+      <div class="tabs" id="lt" style="margin-bottom:16px"><button type="button" class="on" data-m="entrar">Entrar</button><button type="button" data-m="criar">Criar conta</button></div>
       <div class="field" id="lnome" hidden><label>Seu nome</label><input name="nome" value="${esc(store.settings.nome || '')}"></div>
       <div class="field"><label>E-mail</label><input name="email" type="email" required autocomplete="username"></div>
       <div class="field"><label>Senha</label><input name="senha" type="password" required minlength="6" autocomplete="current-password"></div>
-      <button class="coral" style="width:100%">${icon('arrow-right')} Entrar</button><div class="status-line err" id="lerr" style="margin-top:10px"></div>
+      <button class="pri" style="width:100%">${icon('arrow-right')} Entrar</button><div class="status-line err" id="lerr" style="margin-top:10px"></div>
       <button type="button" class="ghost sm" id="loff" style="margin-top:4px">Usar só neste PC por enquanto</button></form>`;
-    let modo = 'entrar';
-    $('#lt').onclick = e => { const b = e.target.closest('button'); if (!b) return; modo = b.dataset.m; $$('#lt button').forEach(x => x.classList.toggle('on', x === b)); $('#lnome').hidden = modo !== 'criar'; $('#flogin .coral').innerHTML = `${icon('arrow-right')} ${modo === 'criar' ? 'Criar conta' : 'Entrar'}`; };
+    let modo = 'entrar'; deslizar($('#lt'), 'login');
+    $('#lt').onclick = e => { const b = e.target.closest('button'); if (!b) return; modo = b.dataset.m; $$('#lt button').forEach(x => x.classList.toggle('on', x === b)); deslizar($('#lt'), 'login'); $('#lnome').hidden = modo !== 'criar'; $('#flogin .pri').innerHTML = `${icon('arrow-right')} ${modo === 'criar' ? 'Criar conta' : 'Entrar'}`; };
     $('#flogin').onsubmit = async e => {
       e.preventDefault(); const f = new FormData(e.target); $('#lerr').textContent = '';
       try { await login(f.get('email').trim(), f.get('senha'), modo === 'criar', (f.get('nome') || '').trim() || f.get('email').split('@')[0]); el.hidden = true; res(); }
@@ -116,8 +116,8 @@ function telaLogin() {
 function pedirNome() {
   return new Promise(res => {
     const el = $('#login'); el.hidden = false;
-    el.innerHTML = `<form class="card login-box draw-in" id="fnome"><div class="brand-logo" style="width:34px;height:34px"></div><h1>Bem-vindo ao Radar</h1><p class="muted small" style="margin:0 0 18px">Como você quer aparecer nas mensagens e no diagnóstico?</p>
-      <div class="field"><label>Seu nome</label><input name="nome" required autofocus></div><button class="coral" style="width:100%">${icon('arrow-right')} Começar</button></form>`;
+    el.innerHTML = `<form class="card login-box draw-in" id="fnome"><img src="img/logo.svg" alt="Orluva"><h1>Qual é o seu nome?</h1><p class="muted small" style="margin:0 0 18px">Ele aparece nas mensagens e no diagnóstico em PDF. Só isso e você já pode buscar negócios.</p>
+      <div class="field"><label>Seu nome</label><input name="nome" required autofocus></div><button class="pri" style="width:100%">${icon('arrow-right')} Começar</button></form>`;
     $('#fnome').onsubmit = async e => { e.preventDefault(); await saveSettings({ nome: new FormData(e.target).get('nome').trim() }); el.hidden = true; res(); };
   });
 }
@@ -126,11 +126,8 @@ function pedirNome() {
 async function boot() {
   await loadSettings();
   const ab = iniciarAbertura();
-  ab.log('carregando ajustes… <span class="ok">ok</span>');
-  let modo = 'local';
-  try { modo = await initStore(); ab.log(`dados: ${modo === 'cloud' ? 'nuvem (Supabase)' : modo === 'login' ? 'nuvem, falta entrar' : 'só neste PC'} · ${store.leads.size} negócios <span class="ok">ok</span>`); }
-  catch (e) { ab.log('erro ao carregar: ' + esc(e.message)); toast(e.message, { err: true }); }
-  ab.log(`chaves: pagespeed ${store.settings.psiKey ? '<span class="ok">ok</span>' : '—'} · gemini ${store.settings.geminiKey ? '<span class="ok">ok</span>' : '—'} · places ${store.settings.placesKey ? '<span class="ok">ok</span>' : '—'}`);
+  let modo = 'local', falha = '';
+  try { modo = await initStore(); } catch (e) { falha = e.message; }
   ab.pronto();
   await ab.entrou;
   if (modo === 'login') await telaLogin();
@@ -142,8 +139,9 @@ async function boot() {
   on('data', aoMudarDados);
   on('presence', atualizarLateral);
   on('settings', atualizarLateral);
-  on('cofre', () => { const n = $('#n-cofre'), q = cofre.pessoas.filter(p => p.papel === 'pendente').length; n.textContent = q || ''; n.title = q ? 'Pedidos de acesso' : ''; });
+  on('cofre', () => { const n = $('#n-cofre'), q = cofre.pessoas.filter(p => p.papel === 'pendente').length; n.textContent = q || ''; n.setAttribute('aria-label', q ? q + ' pedidos de acesso' : ''); });
   iniciarCofre();
+  if (falha) toast(falha, { err: true, ms: 12000 });
   vigiarAtualizacoes();
   on('sync', s => { if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') toast('Conexão em tempo real caiu. Tentando de novo…', { err: true }); });
   const lp = hashParts().find(p => p.startsWith('lead=')); if (lp) { const [id, tab] = lp.slice(5).split(':'); abrirLead(id, tab); }
